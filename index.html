@@ -403,7 +403,7 @@ function drawBasemap() {
   sizeSymbols();
 }
 
-function mpp() {                                  // metres per screen pixel (viewBox is fitted, aspect kept)
+function mpp() {                                  // meters per screen pixel (viewBox is fitted, aspect kept)
   const r = svg.getBoundingClientRect();
   return Math.max(S.vb[2] / r.width, S.vb[3] / r.height);
 }
@@ -420,11 +420,11 @@ function drawScale() {
 }
 
 const isGauge = s => s.src === "usgs" && s.pub > 0;
-// point symbols in black, white and grey only, so they read on every colour ramp (light and dark mode)
+// point symbols in black, white and gray only, so they read on every color ramp (light and dark mode)
 const SYM = {
   get live()   { return { f: cv("--ink"), s: cv("--bg") }; },     // gauge reporting now: solid, halo
   get gauge()  { return { f: cv("--bg"), s: cv("--ink") }; },     // gauge not reporting: open ring
-  get other()  { return { f: "#8c8c8c", s: cv("--bg") }; },       // other water site: small grey
+  get other()  { return { f: "#8c8c8c", s: cv("--bg") }; },       // other water site: small gray
   get cross()  { return { f: cv("--ink"), s: cv("--bg") }; },     // road or rail crossing: solid square
   get bridge() { return { f: cv("--bg"), s: cv("--ink") }; },     // bridge: open square
   get track()  { return { f: "#9a7b4f", s: cv("--bg") }; },       // track or trail crossing: brown square
@@ -514,7 +514,7 @@ function drawLegend0() {
   let h = `<div class="t">${f.label}${unitOf(S.metric) ? " (" + unitOf(S.metric) + ")" : ""}</div>`;
   if (S.open) { const v = value("12", S.open, S.metric);
     if (v !== null && v !== undefined) h += `<div class="row"><b>This HUC12: ${fmt(S.metric, v)}${un}</b></div>`;
-    h += `<div class="sub" style="margin-top:2px">Colours inside the outline: its 16-digit sub-catchments</div>`; }
+    h += `<div class="sub" style="margin-top:2px">Colors inside the outline: its 16-digit sub-catchments</div>`; }
   if (!b) { L.innerHTML = h + `<div class="sub">No values at this level.</div>`; return; }
   const edges = [b.min, ...b.q, b.max];
   for (let i = 0; i < SEQ.length; i++) {
@@ -618,7 +618,7 @@ $("zreset").onclick = () => setVB([...S.full]);
 window.addEventListener("resize", sizeSymbols);
 
 // ------------------------------------------------------------------ interaction
-// UTM zone 15N (NAD83(2011), metres) -> latitude/longitude in degrees; NAD83 and WGS84 differ by ~1 m here
+// UTM zone 15N (NAD83(2011), meters) -> latitude/longitude in degrees; NAD83 and WGS84 differ by ~1 m here
 function utm2ll(E, N) {
   const a = 6378137, f = 1 / 298.257222101, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
   const x = E - 500000, M = N / k0, lon0 = -93 * Math.PI / 180;
@@ -707,7 +707,7 @@ function imageryLinks(l, id) {
   const way = `https://livingatlas.arcgis.com/wayback/#mapCenter=${lon.toFixed(5)}%2C${lat.toFixed(5)}%2C${z}`;
   const pad = 0.15, dx = (e - w) * pad, dy = (n - s_) * pad;
   const ext = [w - dx, s_ - dy, e + dx, n + dy].map(v => v.toFixed(5)).join(",");
-  let h = `<div class="btns"><a href="${way}" target="_blank" rel="noopener" onclick="track('wayback-open')"><button title="Esri World Imagery Wayback: every release of the World Imagery basemap since February 2014, centred on this unit">Past imagery (Esri Wayback)</button></a>`;
+  let h = `<div class="btns"><a href="${way}" target="_blank" rel="noopener" onclick="track('wayback-open')"><button title="Esri World Imagery Wayback: every release of the World Imagery basemap since February 2014, centered on this unit">Past imagery (Esri Wayback)</button></a>`;
   if (ARCGIS_BUTTON) {
     const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
     const gj = new URL(`data/gj/${id}.geojson`, location.href).href;
@@ -1139,7 +1139,7 @@ function renderCharts() {
     `<h3>Highest 10: ${f.label}</h3><div class="sub">Click a row to show it on the map.</div>${ranking()}` +
     `<h3>DEM agreement with lidar by unit size</h3><div class="sub">Median overlap (IoU) of each unit with its closest lidar unit; band = middle half of units.</div>${agreementChart()}` +
     `<h3>3DEP lidar behind each HUC12</h3><div class="sub">Which USGS ${lk("threedep", "3DEP")} lidar project supplied each HUC12, when it was flown and its quality level (QL1 is denser and more accurate than QL2). Hover a HUC12 for details.</div>${lidarStatus()}` +
-    `<h3>USGS gauges: lidar vs published drainage area</h3><div class="sub">Dashed line = equal; grey band = within 10%. Grey points are reservoir or outside-grid gauges, left out of the check.</div>${gaugeChart()}`;
+    `<h3>USGS gauges: lidar vs published drainage area</h3><div class="sub">Dashed line = equal; gray band = within 10%. Gray points are reservoir or outside-grid gauges, left out of the check.</div>${gaugeChart()}`;
 }
 
 // ------------------------------------------------------------------ share: link with the current view, email, snapshot
@@ -1206,7 +1206,7 @@ async function copyLink() {
 }
 document.addEventListener("click", e => { const M = $("shareMenu"); if (M && !M.contains(e.target)) M.style.display = "none"; });
 
-// map snapshot: one self-contained SVG (map with its colours written in, title, legend, scale, credit).
+// map snapshot: one self-contained SVG (map with its colors written in, title, legend, scale, credit).
 // "Download map image" draws it to a PNG; "Download map (SVG)" saves it as is (vector; opens in Inkscape,
 // Illustrator, PowerPoint, browsers). The SVG route never reads back a canvas, so browser privacy shields
 // (Brave) cannot blank it.
@@ -1507,7 +1507,7 @@ async function renderChange() {
   if (!u) { C.innerHTML = h + `<p class="sub">No land-change data for this unit.</p>`; bindChg(); return; }
   if (eco) { const d = D[u.eco4] || D[u.eco3] || {};
     h += `<div class="eco"><b>Ecoregion ${u.eco4 || ""} ${D[u.eco4] ? D[u.eco4].name : ""}</b>${D[u.eco3] ? ` <span class="muted">· Level III: ${D[u.eco3].name}</span>` : ""}<br>${d.text || ""}` +
-         (em ? `<div class="muted" style="margin-top:3px">Grey lines in the charts: median of the ${em.n} ${lvKey === "12" ? "HUC12s" : lvKey + "-digit units"} whose main ecoregion is ${emName}.</div>` : "") + `</div>`; }
+         (em ? `<div class="muted" style="margin-top:3px">Gray lines in the charts: median of the ${em.n} ${lvKey === "12" ? "HUC12s" : lvKey + "-digit units"} whose main ecoregion is ${emName}.</div>` : "") + `</div>`; }
   else if (l === "study") h += `<div class="eco">All ${S.meta.stats.n_huc12} HUC12s together (${km2(u.area, 0)}). Pick a HUC12 above, or a catchment on the map, to see its own history and compare it with its ecoregion.</div>`;
   const cards = [];
   // 1. prime soils developed
@@ -1601,7 +1601,7 @@ async function renderChange() {
        `NLCD “developed” includes developed open space (lawns, parks, large-lot homes); Sentinel-2 “built area” is defined differently, so compare their trends rather than their levels. ` +
        `Prime farmland is the soil survey's classification: land already built up when a county was surveyed was usually mapped as not prime, so losses before each survey are undercounted. ` +
        `Impervious figures are total impervious cover, not directly connected impervious area; pipes, detention ponds and soils decide how much reaches the stream. ` +
-       `Ecoregion descriptions summarise the U.S. EPA Level III and IV ecoregion descriptions.</div>`;
+       `Ecoregion descriptions summarize the U.S. EPA Level III and IV ecoregion descriptions.</div>`;
   C.innerHTML = h;
   bindChg();
 }
@@ -1688,7 +1688,7 @@ function renderAbout() {
     <figcaption class="muted" style="margin-top:6px">The Arkansas River basin, from the Rockies to the Mississippi. The study area lies in its far
     northeast corner around Fort Smith, Tulsa and Joplin, but straddles two basins: the Illinois River, Lee Creek, the
     Elk River and the Neosho/Grand (Lake O' the Cherokees) drain to the Arkansas, while Beaver Lake, the Kings River
-    and the Table Rock arm drain to the White River, labelled just east of the shaded basin.
+    and the Table Rock arm drain to the White River, labeled just east of the shaded basin.
     Map: ${lk("basinmap", "Shannon1, Wikimedia Commons")}, ${BASINMAP_LICENSE}; made from USGS National Map and NASA SRTM data. Converted to WebP for the web; otherwise unchanged.</figcaption>
   </figure>
 
@@ -1743,7 +1743,7 @@ function renderAbout() {
   </ul>
 
   <h3>Using this site</h3>
-  <p><b>Map</b>: colour HUC12s or 14-digit units by any metric; find an address, town or watershed; click a HUC12 twice to
+  <p><b>Map</b>: color HUC12s or 14-digit units by any metric; find an address, town or watershed; click a HUC12 twice to
   open its 16-digit units, streams, road–stream crossings and land-cover images; pin a unit to compare; get Google Maps
   directions to any catchment. <b>Compare Watersheds</b>: where the selected unit sits among all units, the
   highest-ranked units, DEM agreement by unit size, 3DEP lidar coverage and the gauge check.
@@ -1759,7 +1759,7 @@ function renderAbout() {
 }
 
 // ------------------------------------------------------------------ units and theme
-function relabel() {     // labels that name a height in metres
+function relabel() {     // labels that name a height in meters
   for (const f of Object.values(S.meta.fields)) {
     f.label0 = f.label0 || f.label;
     f.label = S.us ? f.label0.replace("< 2 m", "< 6.6 ft") : f.label0;
