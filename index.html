@@ -71,6 +71,13 @@
   #zoom button { width:30px; height:30px; font-size:16px; border:1px solid var(--border); background:var(--bg); color:var(--ink); border-radius:6px; cursor:pointer; }
   #legend { position:absolute; left:10px; bottom:10px; background:color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter:blur(2px); border:1px solid var(--grid); border-radius:8px; padding:8px 10px; font-size:12px; max-width:340px; }
   #legend { max-height:calc(100% - 64px); overflow-y:auto; z-index:5; }
+  #legend .legtog { display:none; font-size:12px; padding:3px 8px; margin:0 0 6px; }
+  #legend.min { padding:4px; } #legend.min .legtog { margin:0; }
+  @media (max-width: 700px) {
+    #legend .legtog { display:inline-block; }
+    #legend { max-width:62vw; max-height:45%; font-size:11px; }
+    #legend .grid2 { width:auto; grid-template-columns:1fr; }
+  }
   #legend .t { font-weight:600; margin-bottom:4px; }
   #legend .grid2 { display:grid; grid-template-columns:1fr 1fr; column-gap:10px; row-gap:2px; width:310px; }
   #legend .grid2 .row { align-items:flex-start; line-height:1.25; } #legend .grid2 .sw { flex:0 0 18px; margin-top:2px; }
@@ -447,7 +454,7 @@ function drawRiverLabels(px) {
 }
 
 function sizeSymbols() {
-  if (!svg.getBoundingClientRect().width) return;      // map tab hidden
+  if (!svg.getBoundingClientRect().width || !S.vb) return;      // map tab hidden, or view not set yet
   const px = mpp();
   for (const t of $("gLabels").children) {
     t.setAttribute("font-size", (+t.dataset.sz || 11) * px); t.setAttribute("stroke-width", 3 * px);
@@ -474,6 +481,12 @@ function drawSel() {
 }
 
 function drawLegend() {
+  drawLegend0();
+  const L = $("legend"), tog = `<button class="legtog" onclick="S.legMin=!S.legMin;drawLegend()">${S.legMin ? "Legend ▸" : "Hide legend ▾"}</button>`;
+  if (S.legMin) L.innerHTML = tog; else L.insertAdjacentHTML("afterbegin", tog);
+  L.classList.toggle("min", !!S.legMin);
+}
+function drawLegend0() {
   const f = S.meta.fields[S.metric]; const L = $("legend");
   const b = S.open ? S.subBreaks : S.breaks;
   const un = unitOf(S.metric) ? " " + unitOf(S.metric) : "";
@@ -599,10 +612,14 @@ function utm2ll(E, N) {
   const lon = lon0 + (D - (1 + 2 * T1 + C1_) * D ** 3 / 6 + (5 - 2 * C1_ + 28 * T1 - 3 * C1_ * C1_ + 8 * ep2 + 24 * T1 * T1) * D ** 5 / 120) / Math.cos(p1);
   return [lat * 180 / Math.PI, lon * 180 / Math.PI];
 }
+const MOBILE = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+S.legMin = matchMedia("(max-width: 700px)").matches;      // phones: legend starts folded
 function gmaps(x, y, label) {          // x, y in map (SVG) coordinates: y = -northing
   const [la, lo] = utm2ll(x, -y), ll = `${la.toFixed(5)},${lo.toFixed(5)}`;
-  return `<div class="btns"><a href="https://www.google.com/maps/dir/?api=1&destination=${ll}" target="_blank" rel="noopener" onclick="track('google-directions')"><button>Directions (Google Maps)</button></a>` +
-         `<a href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener" onclick="track('google-open')"><button>Open in Google Maps</button></a></div>` +
+  // phones: one button; the Google Maps app offers Directions from there
+  const open = `<a href="https://www.google.com/maps/search/?api=1&query=${ll}" target="_blank" rel="noopener" onclick="track('google-open')"><button>${MOBILE ? "Google Maps (directions)" : "Open in Google Maps"}</button></a>`;
+  return `<div class="btns">` + (MOBILE ? open :
+         `<a href="https://www.google.com/maps/dir/?api=1&destination=${ll}" target="_blank" rel="noopener" onclick="track('google-directions')"><button>Directions (Google Maps)</button></a>` + open) + `</div>` +
          `<div class="src" style="margin-top:0">${label}: ${la.toFixed(5)}, ${lo.toFixed(5)}</div>`;
 }
 // SVG path (x = easting, y = -northing; M/m/L/l/H/h/V/v/Z) -> rings of [lon, lat]
