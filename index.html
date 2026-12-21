@@ -336,9 +336,10 @@ function drawSub() {
     el("path", { d: s.d, class: "stream", "stroke-width": Math.max(0.6, s.o * 0.45) }, g);
   if ($("showCross").checked && h.cross) {
     for (const c of h.cross) {
-      const e = el("rect", { class: "cross", fill: SYM[c.b ? "bridge" : "cross"].f, stroke: SYM[c.b ? "bridge" : "cross"].s }, $("gCross"));
+      const sk = c.k === "track" ? "track" : c.b ? "bridge" : "cross";
+      const e = el("rect", { class: "cross" + (c.k === "track" ? " trk" : ""), fill: SYM[sk].f, stroke: SYM[sk].s }, $("gCross"));
       e.dataset.x = c.x; e.dataset.y = c.y;
-      e.dataset.tip = `${c.k === "rail" ? "Rail" : "Road"} crossing${c.b ? " (bridge)" : ""}` +
+      e.dataset.tip = `${c.k === "rail" ? "Rail" : c.k === "track" ? "Track or trail" : "Road"} crossing${c.b ? " (bridge)" : ""}` +
         (c.c ? ` · ${c.c}` : "") + (c.s ? ` · stream order ${c.s}` : "");
     }
   }
@@ -426,6 +427,7 @@ const SYM = {
   get other()  { return { f: "#8c8c8c", s: cv("--bg") }; },       // other water site: small grey
   get cross()  { return { f: cv("--ink"), s: cv("--bg") }; },     // road or rail crossing: solid square
   get bridge() { return { f: cv("--bg"), s: cv("--ink") }; },     // bridge: open square
+  get track()  { return { f: "#9a7b4f", s: cv("--bg") }; },       // track or trail crossing: brown square
 };
 const symDot = (k, r = 5) => `<svg class="sym" width="${2 * r + 4}" height="${2 * r + 4}"><circle cx="${r + 2}" cy="${r + 2}" r="${r}" fill="${SYM[k].f}" stroke="${SYM[k].s}" stroke-width="1.5"/></svg>`;
 const symSq = k => `<svg class="sym" width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" fill="${SYM[k].f}" stroke="${SYM[k].s}" stroke-width="1.5"/></svg>`;
@@ -524,7 +526,7 @@ function drawLegend0() {
               : `<div class="sub">Classes: equal counts of ${S.level === "12" ? "HUC12s" : "14-digit units"}.</div>`;
   if ($("showSites").checked) h += `<div class="sub">${symDot("live")}USGS gauge, reporting<br>${symDot("gauge")}USGS gauge, not reporting</div>`;
   if ($("showOther").checked) h += `<div class="sub">${symDot("other", 3.5)}other water site</div>`;
-  if (S.open && $("showCross").checked) h += `<div class="sub">${symSq("cross")}road/rail crossing · ${symSq("bridge")}bridge</div>`;
+  if (S.open && $("showCross").checked) h += `<div class="sub">${symSq("cross")}road/rail crossing · ${symSq("bridge")}bridge · ${symSq("track")}track/trail crossing</div>`;
   if (S.open && S.img !== "off" && S.ctx && (S.ctx.img || {})[S.open]) {
     const LCN = { 7: "Built area", 2: "Trees", 11: "Rangeland (grass, pasture)", 5: "Crops", 8: "Bare ground", 1: "Water", 4: "Flooded vegetation" };
     const rows = S.img === "chg" ? Object.values(S.ctx.legend_chg).map(([c, t]) => [c, t])
@@ -1290,7 +1292,7 @@ async function snapshotSVG() {
   const syms = [];
   if ($("showSites").checked) syms.push(["dot", "live", "USGS gauge, reporting"], ["dot", "gauge", "USGS gauge, not reporting"]);
   if ($("showOther").checked) syms.push(["dot", "other", "Other water site"]);
-  if (S.open && $("showCross").checked) syms.push(["sq", "cross", "Road or rail crossing of a stream"], ["sq", "bridge", "Bridge"]);
+  if (S.open && $("showCross").checked) syms.push(["sq", "cross", "Road or rail crossing of a stream"], ["sq", "bridge", "Bridge"], ["sq", "track", "Track or trail crossing (unpaved)"]);
   if (S.pt) syms.push(["ring", null, "Searched address"]);
   if ($("showEco").checked) syms.push(["eco", null, "Ecoregion boundary (Level III solid, IV dashed)"]);
   if (syms.length) {
