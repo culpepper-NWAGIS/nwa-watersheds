@@ -37,7 +37,8 @@
   .u { stroke:var(--bg); stroke-width:0.6; vector-effect:non-scaling-stroke; }
   .u:hover { stroke:var(--ink); stroke-width:1.4; }
   .h8line { fill:none; stroke:var(--ink); stroke-width:2; stroke-opacity:.7; vector-effect:non-scaling-stroke; pointer-events:none; }
-  .h8shadow { fill:none; stroke:var(--ink); stroke-width:9; stroke-opacity:.16; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; filter:blur(2.5px); }
+  .h8shadow { fill:none; stroke:#ffe14d; stroke-width:11; stroke-opacity:.55; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; mix-blend-mode:multiply; }
+  [data-theme="dark"] .h8shadow { stroke-opacity:.35; mix-blend-mode:normal; }
   .h12line { fill:none; stroke:var(--h12); stroke-width:0.9; vector-effect:non-scaling-stroke; pointer-events:none; }
   .h8line { fill:none; stroke:var(--ink); stroke-width:1.6; vector-effect:non-scaling-stroke; pointer-events:none; }
   .stream { fill:none; stroke:var(--accent); vector-effect:non-scaling-stroke; pointer-events:none; opacity:.75; }
@@ -317,7 +318,7 @@ function drawOutlines() {
   const g12 = $("gH12"); g12.innerHTML = "";
   if (S.level === "14") for (const u of S.h12) el("path", { d: u.d, class: "h12line" }, g12);
   const g8 = $("gH8"); g8.innerHTML = "";
-  // a soft shadow under each HUC8 edge, then the line itself: reads well over the whole-study-area view
+  // a pale-yellow highlighter band under each HUC8 edge, then the line itself: reads well over the whole-study-area view
   for (const u of S.h8 || []) el("path", { d: u.d, class: "h8shadow" }, g8);
   for (const u of S.h8 || []) el("path", { d: u.d, class: "h8line" }, g8);
 }
