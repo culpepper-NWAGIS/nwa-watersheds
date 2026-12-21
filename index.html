@@ -1781,7 +1781,7 @@ $("themeBtn").onclick = () => { setTheme(document.documentElement.dataset.theme 
     <a href="https://registry.opendata.aws/io-lulc/" target="_blank" rel="noopener">10 m land cover</a> from Impact Observatory, Microsoft and Esri (CC BY 4.0);
     <a href="https://www.epa.gov/eco-research/level-iii-and-iv-ecoregions-continental-united-states" target="_blank" rel="noopener">EPA Level III/IV ecoregions</a>` +
     ((S.meta.context || {}).prism_accessed ? `; <a href="${LINKS.prism}" target="_blank" rel="noopener">PRISM Group, Oregon State University</a>, accessed ${S.meta.context.prism_accessed}` : "") + `.
-    Analysis with <a href="${LINKS.wbt}" target="_blank" rel="noopener">WhiteboxTools</a>. See data/LICENSE.txt.`;
+    See data/LICENSE.txt.`;
   [S.h12, S.h14, S.vals, S.odbl, S.streams, S.sites, S.base, S.baseOdbl] = await Promise.all([
     j("data/huc12.json", []), j("data/huc14.json", []), j("data/values.json", {}), j("data/odbl/values.json", {}),
     j("data/streams.json", []), j("data/sites.json", []), j("data/basemap.json", {}), j("data/odbl/basemap.json", {})]);
