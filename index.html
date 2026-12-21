@@ -36,11 +36,18 @@
   svg#map.drag { cursor:grabbing; }
   .u { stroke:var(--bg); stroke-width:0.6; vector-effect:non-scaling-stroke; }
   .u:hover { stroke:var(--ink); stroke-width:1.4; }
+  .h8line { fill:none; stroke:var(--ink); stroke-width:2; stroke-opacity:.7; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .h8shadow { fill:none; stroke:var(--ink); stroke-width:9; stroke-opacity:.16; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; filter:blur(2.5px); }
   .h12line { fill:none; stroke:var(--h12); stroke-width:0.9; vector-effect:non-scaling-stroke; pointer-events:none; }
   .h8line { fill:none; stroke:var(--ink); stroke-width:1.6; vector-effect:non-scaling-stroke; pointer-events:none; }
   .stream { fill:none; stroke:var(--accent); vector-effect:non-scaling-stroke; pointer-events:none; opacity:.75; }
   .selline { fill:none; stroke:#191919; stroke-width:2.8; vector-effect:non-scaling-stroke; pointer-events:none; }
   .pinline { fill:none; stroke:#191919; stroke-width:2.4; stroke-dasharray:6 3; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .cmp .selline { stroke:#257de0; stroke-width:3.4; fill:#257de0; fill-opacity:.12; }
+  .cmp .pinline { stroke:#f47230; stroke-width:3.4; stroke-dasharray:none; fill:#f47230; fill-opacity:.12; }
+  main.compare { grid-template-columns: minmax(0,1fr) 520px; }
+  #panel .cmphead { display:inline-flex; align-items:center; gap:5px; font-weight:600; white-space:normal; text-align:right; }
+  #panel .cmpdot { width:10px; height:10px; border-radius:50%; flex:0 0 10px; }
   .lake { fill:var(--lakefill); stroke:var(--lakeline); stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:none; }
   .casing { fill:none; stroke:var(--bg); vector-effect:non-scaling-stroke; pointer-events:none; opacity:.9; }
   .lbl.lake-l { fill:var(--lakeline); font-style:italic; }
@@ -309,7 +316,10 @@ function drawBase() {
 function drawOutlines() {
   const g12 = $("gH12"); g12.innerHTML = "";
   if (S.level === "14") for (const u of S.h12) el("path", { d: u.d, class: "h12line" }, g12);
-  // HUC8 outlines from HUC12s sharing a prefix: drawn as HUC12 outlines grouped (light approach)
+  const g8 = $("gH8"); g8.innerHTML = "";
+  // a soft shadow under each HUC8 edge, then the line itself: reads well over the whole-study-area view
+  for (const u of S.h8 || []) el("path", { d: u.d, class: "h8shadow" }, g8);
+  for (const u of S.h8 || []) el("path", { d: u.d, class: "h8line" }, g8);
 }
 
 function drawSub() {
@@ -476,8 +486,17 @@ function drawSel() {
   const g = $("gSel"); g.innerHTML = "";
   const find = s => s && (s.l === "12" ? S.h12.find(u => u.id === s.id) : s.l === "14" ? S.h14.find(u => u.id === s.id)
       : (S.h16[s.id.slice(0, 12)] || { units: [] }).units.find(u => u.id === s.id));
-  const p = find(S.pin); if (p) el("path", { d: p.d, class: "pinline" }, g);
-  const u = find(S.sel); if (u) el("path", { d: u.d, class: "selline" }, g);
+  const p = find(S.pin), u = find(S.sel);
+  const both = p && u && p !== u;
+  g.classList.toggle("cmp", !!both);
+  if (p) el("path", { d: p.d, class: "pinline" }, g);
+  if (u) el("path", { d: u.d, class: "selline" }, g);
+  document.querySelector("main").classList.toggle("compare", !!both && !MOBILE);
+}
+function zoomBoth() {
+  const find = s => s && (s.l === "12" ? S.h12.find(u => u.id === s.id) : s.l === "14" ? S.h14.find(u => u.id === s.id)
+      : (S.h16[s.id.slice(0, 12)] || { units: [] }).units.find(u => u.id === s.id));
+  const p = find(S.pin), u = find(S.sel); if (p && u) zoomTo(p.d + " " + u.d);
 }
 
 function drawLegend() {
@@ -793,7 +812,7 @@ function showPanel() {
   if (a.l !== "12") h += `<button onclick="select('12','${a.id.slice(0, 12)}')">Parent HUC12</button>`;
   if (S.ctx) h += `<button onclick="goChange('${a.l}','${a.id}')">Climate &amp; land change ›</button>`;
   h += `<button onclick="pin()">${S.pin && !b ? "Unpin" : "Pin to compare"}</button>`;
-  if (b) h += `<button onclick="S.pin=null;drawSel();showPanel()">Clear comparison</button>`;
+  if (b) h += `<button onclick="zoomBoth()">Zoom to both</button><button onclick="S.pin=null;drawSel();showPanel()">Clear comparison</button>`;
   h += `</div>`;
   const e4 = value(a.l, a.id, "eco4"), e3 = value(a.l, a.id, "eco3");
   if (e4 || e3) { const D = (S.ctx || {}).eco_desc || {}; const d = D[e4] || D[e3] || {};
@@ -803,7 +822,9 @@ function showPanel() {
   if (pt) h += gmaps(pt[0], pt[1], S.pt && S.pt.unit === a.id ? "Searched address" : "Point inside this catchment");
   h += imageryLinks(a.l, a.id);
   h += `<div class="btns"><button onclick="downloadKML('${a.l}','${a.id}')" title="Yellow outline, no fill. Open it in Google Earth (web: New › Import file, or Open local KML file; Pro: File › Open), then use Historical imagery.">Outline for Google Earth (.kml)</button></div>`;
-  h += `<table><tr><th></th><th class="v">${b ? "Selected" : ""}</th>${b ? `<th class="v">Pinned<br><span style="font-weight:400">${b.id}</span></th>` : ""}</tr>`;
+  const short = (l, id) => l === "12" ? (value("12", id, "name") || "HUC12 " + id) : scId(l, id);
+  h += `<table><tr><th></th><th class="v">${b ? `<span class="cmphead"><span class="cmpdot" style="background:${C1}"></span>${short(a.l, a.id)}</span>` : ""}</th>` +
+       `${b ? `<th class="v"><span class="cmphead"><span class="cmpdot" style="background:${C2}"></span>${short(b.l, b.id)}</span></th>` : ""}</tr>`;
   for (const [g, keys] of Object.entries(rowsFor(a.l, a.id))) {
     const present = keys.filter(k => value(a.l, a.id, k) !== undefined || (b && value(b.l, b.id, k) !== undefined));
     if (!present.length) continue;
@@ -1786,6 +1807,8 @@ $("themeBtn").onclick = () => { setTheme(document.documentElement.dataset.theme 
     j("data/huc12.json", []), j("data/huc14.json", []), j("data/values.json", {}), j("data/odbl/values.json", {}),
     j("data/streams.json", []), j("data/sites.json", []), j("data/basemap.json", {}), j("data/odbl/basemap.json", {})]);
   S.lidar = await j("data/lidar.json", null);
+  S.h8 = await j("data/huc8.json", []);
+  drawOutlines();
   S.ctx = await j("data/context/series.json", null);
   relabel();
   const sel = $("metric"); const groups = {};
