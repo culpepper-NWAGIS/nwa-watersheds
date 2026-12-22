@@ -482,10 +482,14 @@ function drawRiverLabels(px) {
 function sizeSymbols() {
   if (!svg.getBoundingClientRect().width || !S.vb) return;      // map tab hidden, or view not set yet
   const px = mpp();
-  const home = px > 60;                            // about the whole-study-area scale and wider
+  // the home view's scale, from the study-area extent (S.full) and the map's current size
+  const r0 = svg.getBoundingClientRect();
+  const homePx = S.full ? Math.max(S.full[2] / r0.width, S.full[3] / r0.height) : 150;
+  const home = px > 60;                            // about the whole-study-area scale and wider: HUC8 labels
+  const townsHidden = px > homePx / 1.25;          // towns: hidden at home, shown from the first zoom-in click
   for (const t of $("gLabels").children) {
     t.setAttribute("font-size", (+t.dataset.sz || 11) * px); t.setAttribute("stroke-width", 3 * px);
-    if (t.classList.contains("city-l")) t.style.display = home ? "none" : "";   // towns appear once zoomed in
+    if (t.classList.contains("city-l")) t.style.display = townsHidden ? "none" : "";
   }
   drawScale();
   for (const c of $("gSites").children) { c.setAttribute("r", (c.dataset.small ? 2.8 : 4.5) * px); c.setAttribute("stroke-width", 1.5); }
