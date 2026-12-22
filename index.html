@@ -36,7 +36,8 @@
   svg#map.drag { cursor:grabbing; }
   .u { stroke:var(--bg); stroke-width:0.6; vector-effect:non-scaling-stroke; }
   .u:hover { stroke:var(--ink); stroke-width:1.4; }
-  .h8lbl { fill:var(--ink); fill-opacity:.62; font-weight:700; letter-spacing:.14em; paint-order:stroke; stroke:var(--bg); stroke-opacity:.85; stroke-linejoin:round; pointer-events:none; text-anchor:middle; dominant-baseline:middle; }
+  .h8lbl { fill:#1f5fa8; fill-opacity:.9; font-weight:700; letter-spacing:.14em; paint-order:stroke; stroke:var(--bg); stroke-opacity:.85; stroke-linejoin:round; pointer-events:none; text-anchor:middle; dominant-baseline:middle; }
+  [data-theme="dark"] .h8lbl { fill:#8ab8ee; }
   .h8lbl .h8code { font-weight:500; font-size:.62em; letter-spacing:.08em; }
   .h8line { fill:none; stroke:var(--ink); stroke-width:2; stroke-opacity:.7; vector-effect:non-scaling-stroke; pointer-events:none; }
   .h8shadow { fill:none; stroke:var(--ink); stroke-width:9; stroke-opacity:.16; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; filter:blur(2.5px); }
@@ -408,7 +409,7 @@ function drawBasemap() {
     el("path", { d: r.d, class: "road", "stroke-width": r.c === 1 ? 1.8 : r.c === 2 ? 1.2 : 0.7 }, R);
   for (const st of B.states || []) el("path", { d: st.d, class: "state" }, R);
   for (const c of (O.cities || []).filter(c => c.n && c.km2 >= 8))
-    { const t = el("text", { x: c.lx, y: c.ly, class: "lbl" }, T); t.textContent = c.n; t.dataset.sz = c.km2 >= 40 ? 12 : 10.5; }
+    { const t = el("text", { x: c.lx, y: c.ly, class: "lbl city-l" }, T); t.textContent = c.n; t.dataset.sz = c.km2 >= 40 ? 12 : 10.5; }
   for (const k of (B.lakes || []).filter(k => k.n)) { const t = el("text", { x: k.lx, y: k.ly, class: "lbl lake-l" }, T);
     t.textContent = k.n; t.dataset.sz = k.km2 >= 20 ? 11.5 : 10; }
   for (const c of B.counties || []) { const t = el("text", { x: c.lx, y: c.ly, class: "lbl" }, T);
@@ -481,13 +482,15 @@ function drawRiverLabels(px) {
 function sizeSymbols() {
   if (!svg.getBoundingClientRect().width || !S.vb) return;      // map tab hidden, or view not set yet
   const px = mpp();
+  const home = px > 60;                            // about the whole-study-area scale and wider
   for (const t of $("gLabels").children) {
     t.setAttribute("font-size", (+t.dataset.sz || 11) * px); t.setAttribute("stroke-width", 3 * px);
+    if (t.classList.contains("city-l")) t.style.display = home ? "none" : "";   // towns appear once zoomed in
   }
   drawScale();
   for (const c of $("gSites").children) { c.setAttribute("r", (c.dataset.small ? 2.8 : 4.5) * px); c.setAttribute("stroke-width", 1.5); }
   drawRiverLabels(px);
-  const showH8 = px > 60;                          // about the whole-study-area scale and wider
+  const showH8 = home;
   for (const t of $("gH8").querySelectorAll("text")) {
     t.style.display = showH8 ? "" : "none";
     t.setAttribute("font-size", 16 * px); t.setAttribute("stroke-width", 4 * px);
