@@ -1,0 +1,8 @@
+data/*.json and data/h16/: derived from USGS 3DEP, WBD, NHDPlus HR and monitoring-site data (public
+domain) and ESA WorldCover 2021 (CC BY 4.0).
+data/odbl/: derived from Overture Maps Foundation data; Open Database License (ODbL) 1.0,
+(c) OpenStreetMap contributors, Overture Maps Foundation. Addresses and places: per-source licenses.
+GEM-15 v1.1 agreement values: CC BY 4.0, "This dataset is produced by Google".
+data/context/ and data/img/: Annual NLCD (USGS) and SSURGO (USDA-NRCS), public domain; Sentinel-2 land
+cover from Impact Observatory, Microsoft and Esri (CC BY 4.0); EPA Level III/IV ecoregions, public domain.
+data/odbl/addr/: Overture Maps addresses; ODbL 1.0 and per-source licenses.
