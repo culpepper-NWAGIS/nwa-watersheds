@@ -408,8 +408,12 @@ function drawBasemap() {
   for (const r of (O.roads || []).sort((a, b) => b.c - a.c))
     el("path", { d: r.d, class: "road", "stroke-width": r.c === 1 ? 1.8 : r.c === 2 ? 1.2 : 0.7 }, R);
   for (const st of B.states || []) el("path", { d: st.d, class: "state" }, R);
-  for (const c of (O.cities || []).filter(c => c.n && c.km2 >= 8))
-    { const t = el("text", { x: c.lx, y: c.ly, class: "lbl city-l" }, T); t.textContent = c.n; t.dataset.sz = c.km2 >= 40 ? 12 : 10.5; }
+  // towns: the larger ones from the first zoom-in; small incorporated places once zoomed to about the
+  // 14-digit sub-catchment scale
+  for (const c of (O.cities || []).filter(c => c.n)) {
+    const t = el("text", { x: c.lx, y: c.ly, class: "lbl city-l" + (c.km2 < 8 ? " small" : "") }, T);
+    t.textContent = c.n; t.dataset.sz = c.km2 >= 40 ? 12 : c.km2 >= 8 ? 10.5 : 9.5;
+  }
   for (const k of (B.lakes || []).filter(k => k.n)) { const t = el("text", { x: k.lx, y: k.ly, class: "lbl lake-l" }, T);
     t.textContent = k.n; t.dataset.sz = k.km2 >= 20 ? 11.5 : 10; }
   for (const c of B.counties || []) { const t = el("text", { x: c.lx, y: c.ly, class: "lbl" }, T);
@@ -489,7 +493,8 @@ function sizeSymbols() {
   const townsHidden = px > homePx / 1.25;          // towns: hidden at home, shown from the first zoom-in click
   for (const t of $("gLabels").children) {
     t.setAttribute("font-size", (+t.dataset.sz || 11) * px); t.setAttribute("stroke-width", 3 * px);
-    if (t.classList.contains("city-l")) t.style.display = townsHidden ? "none" : "";
+    if (t.classList.contains("city-l"))
+      t.style.display = townsHidden || (t.classList.contains("small") && px > homePx / 3) ? "none" : "";
   }
   drawScale();
   for (const c of $("gSites").children) { c.setAttribute("r", (c.dataset.small ? 2.8 : 4.5) * px); c.setAttribute("stroke-width", 1.5); }
