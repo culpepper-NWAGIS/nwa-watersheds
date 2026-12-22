@@ -49,6 +49,7 @@
   .selcase { fill:none; stroke:#191919; stroke-width:6; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
   .selline { fill:none; stroke:#ffe600; stroke-width:3.2; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
   .cmp .selcase { display:none; }
+  .wbdline { fill:none; stroke:var(--ink); stroke-width:1.4; stroke-dasharray:5 4; stroke-opacity:.85; vector-effect:non-scaling-stroke; pointer-events:none; }
   .pinline { fill:none; stroke:#191919; stroke-width:2.4; stroke-dasharray:6 3; vector-effect:non-scaling-stroke; pointer-events:none; }
   .cmp .selline { stroke:#257de0; stroke-width:3.4; fill:#257de0; fill-opacity:.12; }
   .cmp .pinline { stroke:#f47230; stroke-width:3.4; stroke-dasharray:none; fill:#f47230; fill-opacity:.12; }
@@ -520,9 +521,17 @@ function drawSel() {
       : (S.h16[s.id.slice(0, 12)] || { units: [] }).units.find(u => u.id === s.id));
   const p = find(S.pin), u = find(S.sel);
   const both = p && u && p !== u;
+  // an opened HUC12: outline its lidar watershed (what the sub-catchments and metrics cover) in yellow,
+  // and show the official WBD outline as a thin dashed line where the two differ
+  const lidOf = x => x && S.sel && x === u && S.sel.l === "12" && S.open === S.sel.id && S.h16[S.open] && S.h16[S.open].lidar;
   g.classList.toggle("cmp", !!both);
   if (p) el("path", { d: p.d, class: "pinline" }, g);
-  if (u) { el("path", { d: u.d, class: "selcase" }, g); el("path", { d: u.d, class: "selline" }, g); }
+  if (u) {
+    const ld = !both && lidOf(u);
+    const d = ld || u.d;
+    el("path", { d, class: "selcase" }, g); el("path", { d, class: "selline" }, g);
+    if (ld) el("path", { d: u.d, class: "wbdline" }, g);
+  }
   document.querySelector("main").classList.toggle("compare", !!both && !MOBILE);
 }
 function zoomBoth() {
@@ -557,6 +566,8 @@ function drawLegend0() {
   if ($("showSites").checked) h += `<div class="sub">${symDot("live")}USGS gauge, reporting<br>${symDot("gauge")}USGS gauge, not reporting</div>`;
   if ($("showOther").checked) h += `<div class="sub">${symDot("other", 3.5)}other water site</div>`;
   if (S.open && $("showCross").checked) h += `<div class="sub">${symSq("cross")}road/rail crossing · ${symSq("bridge")}bridge · ${symSq("track")}track/trail crossing</div>`;
+  if (S.open && S.h16[S.open] && S.h16[S.open].lidar && S.sel && S.sel.l === "12" && S.sel.id === S.open)
+    h += `<div class="sub"><svg class="sym" width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="#191919" stroke-width="5"/><line x1="1" y1="5" x2="21" y2="5" stroke="#ffe600" stroke-width="2.6"/></svg> lidar watershed (what the metrics cover) · <svg class="sym" width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4"/></svg> official WBD outline</div>`;
   if (S.open && S.img !== "off" && S.ctx && (S.ctx.img || {})[S.open]) {
     const LCN = { 7: "Built area", 2: "Trees", 11: "Rangeland (grass, pasture)", 5: "Crops", 8: "Bare ground", 1: "Water", 4: "Flooded vegetation" };
     const rows = S.img === "chg" ? Object.values(S.ctx.legend_chg).map(([c, t]) => [c, t])
@@ -808,13 +819,13 @@ async function openH12(h) {
     const a = await j(`data/h16/${h}.json`, null);
     if (!a) { alert("No sub-catchment file for " + h); return; }
     const o = await j(`data/odbl/h16/${h}.json`, {});
-    S.h16[h] = { units: a.units, values: a.values, streams: a.streams, odbl: o.values || {}, cross: o.crossings || [] };
+    S.h16[h] = { units: a.units, values: a.values, streams: a.streams, lidar: a.lidar || null, odbl: o.values || {}, cross: o.crossings || [] };
   }
   S.open = h; $("closeSub").style.display = "block"; track("open-subcatchments");
   if (S.imgAuto !== false) S.img = (S.meta.fields[S.metric] || {}).group === "Land change" ? "chg" : "off";
   const u = S.h12.find(u => u.id === h);
   if (u) zoomTo(u.d);
-  drawSub(); drawLegend(); showPanel(); saveState();
+  drawSub(); drawSel(); drawLegend(); showPanel(); saveState();
 }
 
 function rowsFor(l, id) {
@@ -1325,12 +1336,16 @@ async function snapshotSVG() {
   if (S.open && $("showCross").checked) syms.push(["sq", "cross", "Road or rail crossing of a stream"], ["sq", "bridge", "Bridge"], ["sq", "track", "Track or trail crossing (unpaved)"]);
   if (S.pt) syms.push(["ring", null, "Searched address"]);
   if ($("showEco").checked) syms.push(["eco", null, "Ecoregion boundary (Level III solid, IV dashed)"]);
+  if (S.open && S.h16[S.open] && S.h16[S.open].lidar && S.sel && S.sel.l === "12" && S.sel.id === S.open)
+    syms.push(["lid", null, "Lidar watershed (what the metrics cover)"], ["wbd", null, "Official WBD outline"]);
   if (syms.length) {
     y += 8; lines("Map symbols", 40, 12, ink, 600, 16);
     for (const [k, c, t] of syms) {
       if (k === "dot") sc += `<circle cx="${x0 + 8}" cy="${y - 4}" r="${c === "other" ? 3.5 : 5}" fill="${SYM[c].f}" stroke="${SYM[c].s}" stroke-width="1.5"/>`;
       else if (k === "sq") sc += `<rect x="${x0 + 3}" y="${y - 9}" width="10" height="10" fill="${SYM[c].f}" stroke="${SYM[c].s}" stroke-width="1.5"/>`;
       else if (k === "ring") sc += `<circle cx="${x0 + 8}" cy="${y - 4}" r="6" fill="none" stroke="#c4281b" stroke-width="2.5"/>`;
+      else if (k === "lid") sc += `<line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="#191919" stroke-width="5"/><line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="#ffe600" stroke-width="2.6"/>`;
+      else if (k === "wbd") sc += `<line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
       else sc += `<line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="${ink}" stroke-width="2.4"/>`;
       sc += T(x0 + 22, y, t, 12, ink); y += 17;
     }
