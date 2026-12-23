@@ -1372,7 +1372,7 @@ async function snapshotSVG() {
        `<path d="M${nx} ${ny}L${nx + 8} ${ny + 18}L${nx} ${ny + 13}L${nx - 8} ${ny + 18}Z" fill="${ink}"/>` + T(nx - 4.5, ny + 31, "N", 12, ink, 600);
   // faint watermark across the map: tags draft exports without getting in the way
   {
-    const wm = "watersheds.nwagis.org · DRAFT", step = 440;
+    const wm = "watersheds.nwagis.org", step = 400;
     o += `<g clip-path="url(#wmclip)"><clipPath id="wmclip"><rect x="0" y="${top}" width="${W}" height="${H}"/></clipPath>`;
     for (let yy = top + 60, row = 0; yy < top + H + 200; yy += 230, row++)
       for (let xx = -200 + (row % 2) * step / 2; xx < W + 200; xx += step)
