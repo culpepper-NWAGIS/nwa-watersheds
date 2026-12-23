@@ -1356,7 +1356,7 @@ async function snapshotSVG() {
   if (S.open && S.img !== "off") { y += 4; lines(S.img === "chg" ? "Image: Annual NLCD (USGS) and SSURGO prime farmland (USDA-NRCS), public domain." :
     "Image: Impact Observatory, Microsoft and Esri 10 m land cover, CC BY 4.0.", 46, 11, ink2, 400, 14, true); }
   const sideH = y + 10;
-  const bot = 64, TW = W + side, TH = Math.max(H + top + bot, sideH + bot - 30);
+  const bot = 82, TW = W + side, TH = Math.max(H + top + bot, sideH + bot - 30);
   let o = `<svg xmlns="${NS}" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><rect width="${TW}" height="${TH}" fill="${bg}"/>`;
   o += T(14, 24, S.sel ? (S.sel.l === "12" ? hucLabel(S.sel.id) + ` (HUC12 ${S.sel.id})` : unitName(S.sel.l, S.sel.id)) : S.meta.title, 17, ink, 600);
   o += T(14, 44, `${f.label || ""}${unitOf(S.metric) ? " (" + unitOf(S.metric) + ")" : ""}${S.sel && ecoName(S.sel.l, S.sel.id) ? " · " + ecoName(S.sel.l, S.sel.id) + " ecoregion" : ""}`, 13, ink2);
@@ -1368,6 +1368,33 @@ async function snapshotSVG() {
   const nx = 30, ny = top + 16;
   o += `<rect x="${nx - 14}" y="${ny - 6}" width="28" height="40" rx="5" fill="${bg}" opacity=".85"/>` +
        `<path d="M${nx} ${ny}L${nx + 8} ${ny + 18}L${nx} ${ny + 13}L${nx - 8} ${ny + 18}Z" fill="${ink}"/>` + T(nx - 4.5, ny + 31, "N", 12, ink, 600);
+  // latitude/longitude ticks along the inside of the bottom and left edges (NAD83 geographic)
+  {
+    const ctm = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
+    const ll = (px, py) => { pt.x = r.left + px; pt.y = r.top + py; const q = pt.matrixTransform(ctm); return utm2ll(q.x, -q.y); };
+    const insetW = $("inset").classList.contains("min") ? 0 : 222;
+    const xMax = W - insetW - 30, yMin = 70;                        // keep clear of the overview and north arrow
+    const steps = [1, 2, 5, 10, 15, 30, 60].map(m => m / 60);      // tick spacing in degrees (1' to 1°)
+    const pick = span => steps.find(st => span / st <= 7) || 1;
+    const dm = (v, pos, neg) => { const a = Math.abs(v), d = Math.floor(a + 1e-9), m = Math.round((a - d) * 60);
+      return `${m === 60 ? d + 1 : d}°${String(m === 60 ? 0 : m).padStart(2, "0")}′${v >= 0 ? pos : neg}`; };
+    const solve = (f, target, a, b) => { let fa = f(a) - target; for (let i = 0; i < 40; i++) {
+      const m = (a + b) / 2, fm = f(m) - target; if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; } return (a + b) / 2; };
+    const tk = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ink}" stroke-width="1.5"/>`;
+    const lab = (x, y, t, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" style="font:600 10px Arial,Helvetica,sans-serif;fill:${ink};paint-order:stroke;stroke:${bg};stroke-width:3px;stroke-linejoin:round">${t}</text>`;
+    const yb = H - 1, lonAt = x => ll(x, yb)[1];
+    const l0 = lonAt(0), l1 = lonAt(xMax), sl = pick(Math.abs(l1 - l0));
+    for (let v = Math.ceil(Math.min(l0, l1) / sl) * sl; v <= Math.max(l0, l1); v += sl) {
+      const x = solve(lonAt, v, 0, W); if (x < 40 || x > xMax) continue;
+      o += tk(x, top + H, x, top + H - 9) + lab(x, top + H - 12, dm(v, "E", "W"), "middle");
+    }
+    const latAt = y => ll(1, y)[0];
+    const a0 = latAt(H - 20), a1 = latAt(yMin), sa = pick(Math.abs(a1 - a0));
+    for (let v = Math.ceil(Math.min(a0, a1) / sa) * sa; v <= Math.max(a0, a1); v += sa) {
+      const y = solve(latAt, v, 0, H); if (y < yMin || y > H - 24) continue;
+      o += tk(0, top + y, 9, top + y) + lab(12, top + y + 3.5, dm(v, "N", "S"), "start");
+    }
+  }
   // overview map, bottom right of the map
   if (!$("inset").classList.contains("min")) {
     const ic = $("ins").cloneNode(true), iw = 200, ih = Math.round(iw * $("ins").viewBox.baseVal.height / $("ins").viewBox.baseVal.width);
@@ -1381,9 +1408,20 @@ async function snapshotSVG() {
   o += T(22 + sbw, sy + 2, `${$("scaleTxt").textContent} · NAD83(2011) UTM zone 15N`, 11, ink2);
   // credit and contact
   const local = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
-  o += T(14, sy + 20, `${CREDIT}${DOI ? " · https://doi.org/" + DOI : ""}`, 11, ink2);
+  let ny2 = sy + 20;
+  if (S.sel) {
+    const km2 = value(S.sel.l, S.sel.id, "area_km2");
+    if (km2) {
+      const what = S.sel.l === "12" ? "lidar watershed of this HUC12" : "this sub-catchment";
+      o += T(14, ny2, `Area (${what}): ${Math.round(km2 * 247.105).toLocaleString("en-US")} acres · ` +
+             `${(km2 * 0.386102).toLocaleString("en-US", { maximumFractionDigits: 2 })} sq mi · ` +
+             `${km2.toLocaleString("en-US", { maximumFractionDigits: 2 })} sq km`, 11, ink);
+      ny2 += 16;
+    }
+  }
+  o += T(14, ny2, `${CREDIT}${DOI ? " · https://doi.org/" + DOI : ""}`, 11, ink2);
   const cb = contactBits(), pageUrl = local ? "" : (location.href.length < 120 ? location.href : location.origin + location.pathname);
-  let cx = 14, cy = sy + 36;
+  let cx = 14, cy = ny2 + 16;
   for (const [t, u] of [...cb, ...(pageUrl ? [[pageUrl, pageUrl]] : [])]) {
     o += `<a href="${esc(u)}" target="_blank">${T(cx, cy, t, 11, cv("--accent") || "#257de0")}</a>`;
     cx += t.length * 5.9 + 16;
