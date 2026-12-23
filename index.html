@@ -1358,7 +1358,9 @@ async function snapshotSVG() {
   const sideH = y + 10;
   const bot = 82, TW = W + side, TH = Math.max(H + top + bot, sideH + bot - 30);
   let o = `<svg xmlns="${NS}" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><rect width="${TW}" height="${TH}" fill="${bg}"/>`;
-  o += T(14, 24, S.sel ? (S.sel.l === "12" ? hucLabel(S.sel.id) + ` (HUC12 ${S.sel.id})` : unitName(S.sel.l, S.sel.id)) : S.meta.title, 17, ink, 600);
+  const parent12 = id => `${hucLabel(id.slice(0, 12))} (HUC12 ${id.slice(0, 12)})`;
+  o += T(14, 24, S.sel ? (S.sel.l === "12" ? hucLabel(S.sel.id) + ` (HUC12 ${S.sel.id})`
+                          : `${unitName(S.sel.l, S.sel.id)} · in ${parent12(S.sel.id)}`) : S.meta.title, 17, ink, 600);
   o += T(14, 44, `${f.label || ""}${unitOf(S.metric) ? " (" + unitOf(S.metric) + ")" : ""}${S.sel && ecoName(S.sel.l, S.sel.id) ? " · " + ecoName(S.sel.l, S.sel.id) + " ecoregion" : ""}`, 13, ink2);
   clone.setAttribute("x", 0); clone.setAttribute("y", top); clone.setAttribute("width", W); clone.setAttribute("height", H);
   clone.removeAttribute("style"); clone.removeAttribute("id");
@@ -1368,6 +1370,15 @@ async function snapshotSVG() {
   const nx = 30, ny = top + 16;
   o += `<rect x="${nx - 14}" y="${ny - 6}" width="28" height="40" rx="5" fill="${bg}" opacity=".85"/>` +
        `<path d="M${nx} ${ny}L${nx + 8} ${ny + 18}L${nx} ${ny + 13}L${nx - 8} ${ny + 18}Z" fill="${ink}"/>` + T(nx - 4.5, ny + 31, "N", 12, ink, 600);
+  // faint watermark across the map: tags draft exports without getting in the way
+  {
+    const wm = "watersheds.nwagis.org · DRAFT", step = 440;
+    o += `<g clip-path="url(#wmclip)"><clipPath id="wmclip"><rect x="0" y="${top}" width="${W}" height="${H}"/></clipPath>`;
+    for (let yy = top + 60, row = 0; yy < top + H + 200; yy += 230, row++)
+      for (let xx = -200 + (row % 2) * step / 2; xx < W + 200; xx += step)
+        o += `<text x="${xx}" y="${yy}" transform="rotate(-24 ${xx} ${yy})" style="font:600 18px Arial,Helvetica,sans-serif;fill:${ink};fill-opacity:.06;letter-spacing:.06em">${wm}</text>`;
+    o += `</g>`;
+  }
   // latitude/longitude ticks along the inside of the bottom and left edges (NAD83 geographic)
   {
     const ctm = svg.getScreenCTM().inverse(), pt = svg.createSVGPoint();
