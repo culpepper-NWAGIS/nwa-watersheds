@@ -1350,13 +1350,17 @@ async function snapshotSVG() {
       sc += T(x0 + 22, y, t, 12, ink); y += 17;
     }
   }
-  if (f.desc) { y += 8; lines("About this layer", 40, 12, ink, 600, 16); lines(f.desc, 46, 11, ink2, 400, 14); }
-  const srcTxt = (S.meta.sources || {})[f.source];
-  if (srcTxt) { y += 6; lines("Source: " + srcTxt, 46, 11, ink2, 400, 14, true); }
-  if (S.open && S.img !== "off") { y += 4; lines(S.img === "chg" ? "Image: Annual NLCD (USGS) and SSURGO prime farmland (USDA-NRCS), public domain." :
-    "Image: Impact Observatory, Microsoft and Esri 10 m land cover, CC BY 4.0.", 46, 11, ink2, 400, 14, true); }
   const sideH = y + 10;
-  const bot = 82, TW = W + side, TH = Math.max(H + top + bot, sideH + bot - 30);
+  // "About this layer" and the sources go under the map, beside the credit block, so the page stays landscape
+  const ax = Math.max(430, Math.round(W * 0.36)), aw = Math.max(40, Math.floor((W - ax - 16) / 6.1));   // stays under the map
+  let ab = "", ay = top + H + 16;
+  const alines = (t, size, col, wt, gap, it) => { for (const l of wrapText(t, aw)) { ab += T(ax, ay, l, size, col, wt, it); ay += gap; } };
+  if (f.desc) { ab += T(ax, ay, "About this layer", 12, ink, 600); ay += 15; alines(f.desc, 11, ink2, 400, 14); }
+  const srcTxt = (S.meta.sources || {})[f.source];
+  if (srcTxt) { ay += 3; alines("Source: " + srcTxt, 11, ink2, 400, 14, true); }
+  if (S.open && S.img !== "off") alines(S.img === "chg" ? "Image: Annual NLCD (USGS) and SSURGO prime farmland (USDA-NRCS), public domain." :
+    "Image: Impact Observatory, Microsoft and Esri 10 m land cover, CC BY 4.0.", 11, ink2, 400, 14, true);
+  const bot = Math.max(82, ay - (top + H) + 10), TW = W + side, TH = Math.max(H + top + bot, sideH + 10);
   let o = `<svg xmlns="${NS}" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><rect width="${TW}" height="${TH}" fill="${bg}"/>`;
   const parent12 = id => `${hucLabel(id.slice(0, 12))} (HUC12 ${id.slice(0, 12)})`;
   o += T(14, 24, S.sel ? (S.sel.l === "12" ? hucLabel(S.sel.id) + ` (HUC12 ${S.sel.id})`
@@ -1365,7 +1369,7 @@ async function snapshotSVG() {
   clone.setAttribute("x", 0); clone.setAttribute("y", top); clone.setAttribute("width", W); clone.setAttribute("height", H);
   clone.removeAttribute("style"); clone.removeAttribute("id");
   o += new XMLSerializer().serializeToString(clone);
-  o += `<line x1="${W + 4}" y1="${top}" x2="${W + 4}" y2="${top + H}" stroke="${cv("--grid") || "#e6e6e6"}"/>` + sc;
+  o += `<line x1="${W + 4}" y1="${top}" x2="${W + 4}" y2="${top + H}" stroke="${cv("--grid") || "#e6e6e6"}"/>` + sc + ab;
   // north arrow (map up is grid north, UTM 15N; true north differs by under 1 degree here)
   const nx = 30, ny = top + 16;
   o += `<rect x="${nx - 14}" y="${ny - 6}" width="28" height="40" rx="5" fill="${bg}" opacity=".85"/>` +
