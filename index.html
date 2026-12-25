@@ -43,7 +43,7 @@
   .h8shadow { fill:none; stroke:var(--ink); stroke-width:9; stroke-opacity:.16; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; filter:blur(2.5px); }
   .h12line { fill:none; stroke:var(--h12); stroke-width:0.9; vector-effect:non-scaling-stroke; pointer-events:none; }
   .h8line { fill:none; stroke:var(--ink); stroke-width:1.6; vector-effect:non-scaling-stroke; pointer-events:none; }
-  .stream { fill:none; stroke:var(--accent); vector-effect:non-scaling-stroke; pointer-events:none; opacity:.75; }
+  .stream { fill:none; stroke:var(--accent); vector-effect:non-scaling-stroke; pointer-events:none; opacity:.9; }
   #panel button.cta, button.cta { background:#257de0; color:#fff; border-color:#1b63b5; font-weight:600; }
   #panel button.cta:hover, button.cta:hover { background:#1b63b5; color:#fff; }
   .selcase { fill:none; stroke:#191919; stroke-width:6; stroke-linejoin:round; vector-effect:non-scaling-stroke; pointer-events:none; }
@@ -60,7 +60,7 @@
   .casing { fill:none; stroke:var(--bg); vector-effect:non-scaling-stroke; pointer-events:none; opacity:.9; }
   .lbl.lake-l { fill:var(--lakeline); font-style:italic; }
   .road { fill:none; stroke:var(--road); vector-effect:non-scaling-stroke; pointer-events:none; stroke-linecap:round; }
-  .city { fill:none; stroke:var(--city); stroke-width:0.9; stroke-dasharray:3 2; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .city { fill:var(--city); fill-opacity:.13; stroke:var(--city); stroke-width:0.9; stroke-dasharray:3 2; vector-effect:non-scaling-stroke; pointer-events:none; }
   .county { fill:none; stroke:var(--countyline); stroke-width:1.2; stroke-dasharray:6 3; vector-effect:non-scaling-stroke; pointer-events:none; }
   .state { fill:none; stroke:var(--stateline); stroke-width:2.2; vector-effect:non-scaling-stroke; pointer-events:none; }
   .lbl { fill:var(--ink); paint-order:stroke; stroke:var(--bg); stroke-linejoin:round; pointer-events:none; text-anchor:middle; dominant-baseline:middle; }
@@ -68,17 +68,55 @@
   #scalebox { position:absolute; right:10px; bottom:10px; display:flex; align-items:flex-end; gap:6px; }
   #north { text-align:center; font-size:11px; color:var(--ink2); background:var(--bg); border-radius:6px; padding:4px 6px; line-height:1.1; }
   #north b { display:block; font-size:14px; color:var(--ink); }
-  #inset { position:absolute; right:10px; bottom:48px; width:210px; background:var(--bg); border:1px solid var(--border); border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.12); overflow:hidden; }
+  #rstack { position:absolute; right:10px; bottom:48px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; z-index:4; }
+  #openIn { position:relative; display:none; }
+  #openIn.on { display:block; }
+  #openInBtn { font:inherit; font-size:12px; padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--ink); cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  #openInBtn:hover { border-color:var(--accent); }
+  #openInPop { position:absolute; right:0; bottom:calc(100% + 6px); width:300px; max-height:60vh; overflow:auto; background:var(--bg); border:1px solid var(--border); border-radius:8px; box-shadow:0 3px 12px rgba(0,0,0,.18); padding:8px 10px; font-size:12px; }
+  #openInPop .ttl { font-weight:600; margin-bottom:4px; }
+  #inset { width:210px; background:var(--bg); border:1px solid var(--border); border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.12); overflow:hidden; }
   #inset svg { display:block; width:100%; height:auto; cursor:pointer; touch-action:none; }
   #inset .ihead { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--ink2); padding:2px 6px 1px 8px; }
   #inset .ihead button { border:0; background:none; color:var(--ink2); cursor:pointer; font-size:13px; padding:0 2px; }
   #inset.min svg { display:none; } #inset.min { width:auto; }
-  @media (max-width: 900px) { #inset { display:none; } }
+  @media (max-width: 900px) { #inset { display:none; } #rstack { bottom:44px; } }
   #scale { background:var(--bg); border-radius:6px; padding:4px 8px 3px; font-size:11px; color:var(--ink); }
   #scale .bar { height:6px; border:1px solid var(--ink); border-top:0; margin-top:2px; }
   .site { vector-effect:non-scaling-stroke; cursor:pointer; }
   .cross { vector-effect:non-scaling-stroke; }
+  .lroadc { fill:none; stroke:#fff; stroke-opacity:.85; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .lroad { fill:none; stroke:#4a4a4a; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .lroad.svc { stroke:#6e6e6e; }
+  .lroad.trk { stroke:#8a6a3f; stroke-dasharray:4 3; stroke-linecap:butt; }
+  td.v .cnt { font-size:11px; color:var(--ink2); font-weight:400; white-space:nowrap; }
+  .upfill { fill:#1f78d1; fill-opacity:.2; stroke:#1f5fa8; stroke-width:1.2; stroke-opacity:.8; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .upbox { margin:8px 0 2px; padding:7px 9px; border-radius:8px; background:color-mix(in srgb, #1f78d1 9%, var(--bg)); border:1px solid color-mix(in srgb, #1f78d1 30%, var(--bg)); font-size:12.5px; line-height:1.45; }
+  .upbox b.big { font-size:14px; }
+  .ovtog { display:inline-flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
+  .ovtog label { display:inline-flex; align-items:center; gap:4px; }
+  .poultry { fill:#b35806; fill-opacity:.85; stroke:#fff; stroke-width:1; vector-effect:non-scaling-stroke; }
+  .poultry.single { fill:none; stroke:#b35806; stroke-width:1.6; stroke-dasharray:3 2; }
+  .rural { fill:#222; stroke:#fff; stroke-width:.8; vector-effect:non-scaling-stroke; }
+  .rural.fl { fill:#ffe600; stroke:#111; stroke-width:1.4; }
+  .ovpubc { fill:none; stroke:#222; stroke-width:3.4; stroke-opacity:.55; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .ovpub { fill:url(#hatch); stroke:#fff; stroke-width:1.6; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .hatchc { stroke:#222; stroke-opacity:.45; }
+  .hatchln { stroke:#fff; }
+  .ovglc { fill:none; stroke:#111; stroke-opacity:.75; stroke-width:4; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .ovgl { fill:#00d2f5; fill-opacity:.25; stroke:#00d2f5; stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .ovgl.lim { stroke-dasharray:7 3; }
+  .ovgl.oth { stroke-dasharray:2 2.5; }
+  .sstreamc { fill:none; stroke:var(--bg); stroke-opacity:.8; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .sstream { fill:none; stroke:#1f5fa8; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .ovimpc { fill:none; stroke:var(--bg); stroke-width:5.5; stroke-linecap:round; vector-effect:non-scaling-stroke; pointer-events:none; }
+  .ovimp { fill:none; stroke:#d7191c; stroke-width:3; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+  .ovimp.c4 { stroke-dasharray:7 5; stroke-linecap:butt; }
   .rlbl { fill:var(--lakeline); font-style:italic; paint-order:stroke; stroke:var(--bg); stroke-linejoin:round; pointer-events:none; text-anchor:middle; dominant-baseline:middle; }
+  .findstack { display:flex; flex-direction:column; gap:6px; }
+  .findstack label { justify-content:space-between; }
+  .findstack select, .findstack input { width:300px; box-sizing:border-box; }
+  @media (max-width:600px) { .findstack { width:100%; } .findstack select, .findstack input { width:auto; flex:1 1 auto; min-width:0; } }
   #metricInfo { flex:1 1 320px; min-width:260px; font-size:12px; line-height:1.35; color:var(--ink2); border-left:3px solid var(--accent); padding:2px 0 2px 10px; }
   #metricInfo b { color:var(--ink); font-weight:600; }
   .sym { display:inline-block; vertical-align:-1px; margin-right:3px; }
@@ -105,6 +143,10 @@
   aside .code { font-size:12px; color:var(--ink2); margin-bottom:8px; }
   aside .unithead { background:color-mix(in srgb, var(--accent) 12%, var(--bg)); border:1px solid color-mix(in srgb, var(--accent) 30%, var(--bg));
     border-radius:8px; padding:9px 11px 7px; margin:-2px 0 8px; }
+  aside .unithead { position:sticky; top:-12px; z-index:3; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  aside .unithead .cmpline { margin-top:4px; font-size:12px; display:flex; gap:10px; flex-wrap:wrap; }
+  aside details.tools { margin:10px 0 4px; border-top:1px solid var(--grid); padding-top:6px; }
+  aside details.tools summary { cursor:pointer; font-weight:600; font-size:13px; }
   aside .unithead h2 { font-size:17px; line-height:1.25; } aside .unithead .code { margin-bottom:0; color:var(--ink); opacity:.8; }
   aside table { border-collapse:collapse; width:100%; font-size:12.5px; }
   aside th { text-align:left; font-weight:600; color:var(--ink2); padding:8px 0 3px; border-bottom:1px solid var(--grid); }
@@ -182,11 +224,18 @@
   <label title="USGS stream gauges with a published drainage area, used to check the delineations"><input type="checkbox" id="showSites" checked> Stream gauges</label>
   <label title="Other USGS and Water Quality Portal stream, spring and lake sites: links to their sampling records"><input type="checkbox" id="showOther"> Other water sites</label>
   <label><input type="checkbox" id="showCross" checked> Stream crossings (in an opened HUC12)</label>
+  <span class="ovtog" title="Shown inside an opened HUC12">Overlays:
+    <label title="PAD-US: federal, state, local and land-trust land, and conservation easements"><input type="checkbox" id="showPub" checked> Public &amp; protected land</label>
+    <label title="EPA ATTAINS: impaired stream segments (303(d) list, and impaired with a TMDL in place)"><input type="checkbox" id="showImp" checked> Impaired streams</label>
+    <label title="Missouri-Arkansas glade map: thin-soil, rocky openings"><input type="checkbox" id="showGlade" checked> Glades</label>
+    <label title="Overture buildings outside NLCD's urban classes (ODbL)"><input type="checkbox" id="showRural" checked> Rural buildings &amp; poultry houses</label></span>
   <label><input type="checkbox" id="showBase" checked> Roads, towns, lakes, county lines</label>
   <label title="EPA Level III and IV ecoregions"><input type="checkbox" id="showEco"> Ecoregions</label>
+  <div class="findstack">
   <label>Watershed <select id="hucPick"><option value="">Jump to a watershed…</option></select></label>
   <label style="position:relative">Find <input type="search" id="find" placeholder="Address, town, watershed or gauge" size="28">
     <div id="results"></div></label>
+  </div>
   <div id="metricInfo" aria-live="polite"></div>
 </div>
 <main class="full">
@@ -195,18 +244,23 @@
   <div id="change"></div>
   <div id="mapwrap">
     <button id="closeSub" onclick="closeH12()">Close sub-catchments ×</button>
-    <div id="imgCtl">Image <button data-m="off">None</button><button data-m="lc">Land cover</button><button data-m="chg">Development since 1985</button></div>
+    <div id="imgCtl">Image <button data-m="off">None</button><button data-m="lc">Land cover</button><button data-m="chg">Development since 1985</button><button data-m="slope">Slope</button></div>
     <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of watershed units">
-      <g id="gBase"></g><g id="gSub"></g><g id="gImg"></g><g id="gH12"></g><g id="gH8"></g><g id="gStreams"></g>
-      <g id="gLakes"></g><g id="gRef"></g><g id="gCross"></g><g id="gSites"></g><g id="gSel"></g><g id="gEco"></g><g id="gRiverLbl"></g><g id="gLabels"></g><g id="gPt"></g>
+      <defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="100" height="100" patternTransform="rotate(45)"><line class="hatchc" x1="0" y1="0" x2="0" y2="100" stroke-width="30"/><line class="hatchln" x1="0" y1="0" x2="0" y2="100" stroke-width="15"/></pattern></defs>
+      <g id="gBase"></g><g id="gSub"></g><g id="gImg"></g><g id="gUp"></g><g id="gSubSt"></g><g id="gOv"></g><g id="gH12"></g><g id="gH8"></g><g id="gStreams"></g>
+      <g id="gLakes"></g><g id="gRef"></g><g id="gLRoads"></g><g id="gRural"></g><g id="gCross"></g><g id="gSites"></g><g id="gSel"></g><g id="gEco"></g><g id="gRiverLbl"></g><g id="gLabels"></g><g id="gPt"></g>
     </svg>
     <div id="zoom"><button id="zin" title="Zoom in">+</button><button id="zout" title="Zoom out">−</button><button id="zreset" title="Home: show the whole study area" aria-label="Home: show the whole study area"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="display:block;margin:auto"><path d="M2 7.5 8 2.2l6 5.3M3.8 6v7.8h3.2V10h2v3.8h3.2V6" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>
     <div id="legend"></div>
 
     <div id="scalebox"><div id="north" title="Map up is grid north (UTM zone 15N); true north differs by under 1° here"><b>▲</b>N</div>
       <div id="scale"><span id="scaleTxt"></span><div class="bar" id="scaleBar"></div></div></div>
-    <div id="inset"><div class="ihead"><span>Overview</span><button id="insetBtn" title="Hide or show the overview map">–</button></div>
-      <svg id="ins" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overview of the study area; click to move the main map"><g id="insStatic"></g><g id="insSel"></g><g id="insBox"></g></svg></div>
+    <div id="rstack">
+      <div id="openIn"><button id="openInBtn" aria-expanded="false" title="Open the selected catchment in Google Maps, ArcGIS Online, Esri Wayback past imagery or Google Earth">Open this place in… <span aria-hidden="true">▾</span></button>
+        <div id="openInPop" hidden></div></div>
+      <div id="inset"><div class="ihead"><span>Overview</span><button id="insetBtn" title="Hide or show the overview map">–</button></div>
+        <svg id="ins" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overview of the study area; click to move the main map"><g id="insStatic"></g><g id="insSel"></g><g id="insBox"></g></svg></div>
+    </div>
     <div id="tip"></div>
   </div>
   <aside id="panel"><div class="hint">Click a watershed to see its metrics. Click a HUC12 again (or use “Open sub-catchments”) to load its 16-digit units. Pin a unit to compare it with another.</div></aside>
@@ -247,7 +301,7 @@ const RAMPS = {
   green:  ["#d3f5ec","#a2e8d6","#68d6bd","#00b894","#00957a","#00705c","#004c3e"],
   purple: ["#e8e0fb","#cdbdf6","#ad97ef","#8b6fe6","#6e52c9","#533b9e","#382770"] };
 const GROUP_RAMP = { "Basics":"blue", "Terrain":"orange", "Erosion & water":"orange", "Karst & ponds":"blue",
-  "Land":"green", "People & infrastructure":"purple", "DEM agreement":"blue", "Land change":"orange", "Soils":"green", "Climate":"blue" };
+  "Land":"green", "People & infrastructure":"purple", "DEM agreement":"blue", "Land change":"orange", "Soils":"green", "Climate":"blue", "Conservation & water quality":"green", "People & housing":"purple", "People & housing (counts)":"purple", "Upstream (everything draining here)":"blue" };
 let SEQ = RAMPS.blue;
 function setRamp() { SEQ = RAMPS[GROUP_RAMP[(S.meta.fields[S.metric] || {}).group] || "blue"]; }
 const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -276,6 +330,18 @@ const US = { "km²": ["mi²", 0.386102], "per km²": ["per mi²", 2.589988], "km
 S.us = false;
 function unitOf(f) { const u = (S.meta.fields[f] || {}).unit || ""; return S.us && US[u] ? US[u][0] : u; }
 function cval(f, v) { const u = (S.meta.fields[f] || {}).unit || ""; return S.us && US[u] && typeof v === "number" ? v * US[u][1] + (US[u][2] || 0) : v; }
+// the count behind a share or a rate, shown beside it: "28 % (1,240 people)"
+const COUNT_OF = { rural_pop_pct: "rural_pop_n", hispanic_pct: "hispanic_n", renter_pct: "renter_n",
+  bachelors_pct: "bachelors_n", no_hs_pct: "no_hs_n", pop2020_km2: "pop2020", hu2020_km2: "hu2020" };
+const CHANGE_OF = { pop_change_pct: ["pop1990", "pop2020", "people"], hu_change_pct: ["hu1990", "hu2020", "homes"] };
+function countNote(l, id, k) {
+  const n0 = v => Math.round(v).toLocaleString();
+  if (COUNT_OF[k]) { const c = value(l, id, COUNT_OF[k]);
+    return typeof c === "number" ? ` (${n0(c)} ${unitOf(COUNT_OF[k])})` : ""; }
+  if (CHANGE_OF[k]) { const [a, b, u] = CHANGE_OF[k], x = value(l, id, a), y = value(l, id, b);
+    return typeof x === "number" && typeof y === "number" ? ` (${n0(x)} → ${n0(y)} ${u})` : ""; }
+  return "";
+}
 function fmt(f, v) {
   if (v === undefined || v === null || v === "") return "–";
   if (typeof v === "string") return v;
@@ -338,7 +404,7 @@ function drawOutlines() {
 }
 
 function drawSub() {
-  const g = $("gSub"); g.innerHTML = ""; $("gCross").innerHTML = "";
+  const g = $("gSub"); g.innerHTML = ""; $("gCross").innerHTML = ""; $("gSubSt").innerHTML = ""; $("gRural").innerHTML = "";
   if (!S.open || !S.h16[S.open]) return;
   const h = S.h16[S.open];
   const b = breaks(h.units.map(u => value("16", u.id, S.metric)));
@@ -347,8 +413,13 @@ function drawSub() {
     const p = el("path", { d: u.d, class: "u", fill: color(b, value("16", u.id, S.metric)) }, g);
     p.dataset.id = u.id; p.dataset.l = "16";
   }
-  if (h.streams) for (const s of h.streams)
-    el("path", { d: s.d, class: "stream", "stroke-width": Math.max(0.6, s.o * 0.45) }, g);
+  if (h.ponds) el("path", { d: h.ponds, class: "lake" }, $("gSubSt"));    // ponds, under the streams
+  if (h.streams) {
+    const w = o => 0.9 + o * 0.5;
+    const gs = $("gSubSt");
+    for (const s of h.streams) el("path", { d: s.d, class: "sstreamc", "stroke-width": w(s.o) + 2 }, gs);
+    for (const s of h.streams) el("path", { d: s.d, class: "sstream", "stroke-width": w(s.o) }, gs);
+  }
   if ($("showCross").checked && h.cross) {
     for (const c of h.cross) {
       const sk = c.k === "track" ? "track" : c.b ? "bridge" : "cross";
@@ -358,8 +429,56 @@ function drawSub() {
         (c.c ? ` · ${c.c}` : "") + (c.s ? ` · stream order ${c.s}` : "");
     }
   }
+  drawOv();
+  drawLRoads();
+  drawRural();
   drawImg();
   sizeSymbols();
+}
+
+function drawLRoads() {
+  const g = $("gLRoads"); g.innerHTML = "";
+  const h = S.open && S.h16[S.open];
+  if (!h || !h.roads || !$("showBase").checked) return;
+  const W = { 3: 1.6, 4: 1.1, 5: 0.7, 6: 0.9 };
+  const rs = [...h.roads].sort((a, b) => b.c - a.c);
+  for (const r of rs) if (r.c <= 4) el("path", { d: r.d, class: "lroadc", "stroke-width": W[r.c] + 1.6 }, g);
+  for (const r of rs) el("path", { d: r.d, class: "lroad" + (r.c === 5 ? " svc" : r.c === 6 ? " trk" : ""), "stroke-width": W[r.c] }, g);
+}
+
+function drawRural() {
+  const g = $("gRural"); g.innerHTML = "";
+  const h = S.open && S.h16[S.open];
+  if (!h || !$("showRural").checked) return;
+  for (const x of h.poultry || []) {                                   // the footprints themselves, not points
+    const e = el("path", { d: x.d, class: "poultry" + (x.p ? "" : " single") }, g);
+    e.dataset.tip = x.p ? "Likely poultry house (paired or in a row; shape-based estimate)"
+                  : x.t ? "Long building inside town limits (mini-storage or a retired farm; not counted)"
+                        : "Long single building (poultry-house shape, not paired; not counted)";
+  }
+  if (!h.rural) return;
+  for (const [x, y, f] of [...h.rural].sort((a, b) => (a[2] & 1) - (b[2] & 1))) {     // floodplain ones on top
+    const c = el("circle", { cx: x, cy: y, class: "rural" + (f & 1 ? " fl" : "") }, g);
+    c.dataset.tip = "Rural building" + (f & 1 ? " · in the floodplain (< 2 m above a channel)" : "") + (f & 2 ? " · on prime farmland soils" : "");
+  }
+  sizeSymbols();
+}
+
+function drawOv() {
+  const g = $("gOv"); g.innerHTML = "";
+  const o = S.open && S.h16[S.open] && S.h16[S.open].ov;
+  if (!o) return;
+  if ($("showGlade").checked && o.gl) {
+    for (const x of o.gl) el("path", { d: x.d, class: "ovglc" }, g);
+    for (const x of o.gl) el("path", { d: x.d, class: "ovgl " + (GLADE_CLS[x.t] || "oth") }, g); }
+  if ($("showPub").checked && o.pub) { el("path", { d: o.pub, class: "ovpubc" }, g); el("path", { d: o.pub, class: "ovpub" }, g); }
+  if ($("showImp").checked && o.imp) {
+    for (const x of o.imp) el("path", { d: x.d, class: "ovimpc" }, g);
+    for (const x of o.imp) {
+      const e = el("path", { d: x.d, class: "ovimp" + (x.c === "4" ? " c4" : "") }, g);
+      e.dataset.tip = `${x.n && x.n !== "None" ? x.n + " · " : ""}${x.c === "5" ? "impaired, on the 303(d) list (category 5)" : "impaired, TMDL or plan in place (category 4)"}`;
+    }
+  }
 }
 
 // ------------------------------------------------------------------ ecoregions (EPA Level III and IV)
@@ -386,6 +505,10 @@ function drawImg() {
   if (!b || S.img === "off") return;
   const im = el("image", { href: `data/img/${S.open}_${S.img}.png`, x: b[0], y: b[1], width: b[2], height: b[3],
     preserveAspectRatio: "none", opacity: 0.92, style: "pointer-events:none;image-rendering:pixelated" }, g);
+  const hasHs = (((S.ctx.img_cls || {})[S.open]) || {}).hs;
+  if (hasHs && S.img === "lc")                   // 10 m shaded relief under the Land cover image only (always on)
+    el("image", { href: `data/img/${S.open}_hs.jpg`, x: b[0], y: b[1], width: b[2], height: b[3],
+      preserveAspectRatio: "none", style: "pointer-events:none;mix-blend-mode:multiply" }, g);
   return im;
 }
 for (const x of document.querySelectorAll("#imgCtl button")) x.onclick = () => { S.img = x.dataset.m; S.imgAuto = false; drawImg(); drawLegend(); saveState(); track("image-" + S.img); };
@@ -393,7 +516,7 @@ for (const x of document.querySelectorAll("#imgCtl button")) x.onclick = () => {
 function drawStreams() {
   const g = $("gStreams"); g.innerHTML = "";
   if (!$("showStreams").checked) return;
-  for (const s of S.streams) el("path", { d: s.d, class: "stream", "stroke-width": Math.max(0.8, (s.o - 2) * 0.6) }, g);
+  for (const s of S.streams) el("path", { d: s.d, class: "stream", "stroke-width": Math.max(1.3, (s.o - 2) * 0.85) }, g);
 }
 
 function drawBasemap() {
@@ -441,14 +564,58 @@ function drawScale() {
 const isGauge = s => s.src === "usgs" && s.pub > 0;
 // point symbols in black, white and gray only, so they read on every color ramp (light and dark mode)
 const SYM = {
-  get live()   { return { f: cv("--ink"), s: cv("--bg") }; },     // gauge reporting now: solid, halo
-  get gauge()  { return { f: cv("--bg"), s: cv("--ink") }; },     // gauge not reporting: open ring
+  get live()   { return { f: "#1f78d1", s: cv("--bg") }; },       // gauge reporting now: solid blue droplet
+  get gauge()  { return { f: cv("--bg"), s: "#1f78d1" }; },       // gauge not reporting: open droplet
   get other()  { return { f: "#8c8c8c", s: cv("--bg") }; },       // other water site: small gray
   get cross()  { return { f: cv("--ink"), s: cv("--bg") }; },     // road or rail crossing: solid square
   get bridge() { return { f: cv("--bg"), s: cv("--ink") }; },     // bridge: open square
   get track()  { return { f: "#9a7b4f", s: cv("--bg") }; },       // track or trail crossing: brown square
 };
+// a water droplet centered on (x, y), point up; r = half its width
+const dropD = (x, y, r) => `M${x} ${y - 1.65 * r}C${x + 0.55 * r} ${y - 0.8 * r} ${x + r} ${y - 0.3 * r} ${x + r} ${y + 0.25 * r}` +
+  `A${r} ${r} 0 0 1 ${x - r} ${y + 0.25 * r}C${x - r} ${y - 0.3 * r} ${x - 0.55 * r} ${y - 0.8 * r} ${x} ${y - 1.65 * r}Z`;
+const symDrop = k => `<svg class="sym" width="14" height="16"><path d="${dropD(7, 9.5, 5)}" fill="${SYM[k].f}" stroke="${SYM[k].s}" stroke-width="1.6"/></svg>`;
 const symDot = (k, r = 5) => `<svg class="sym" width="${2 * r + 4}" height="${2 * r + 4}"><circle cx="${r + 2}" cy="${r + 2}" r="${r}" fill="${SYM[k].f}" stroke="${SYM[k].s}" stroke-width="1.5"/></svg>`;
+// glades: one cyan (stands clear of the slope, land-cover and choropleth colors); type shown by line style
+const GLADE_CY = "#00d2f5";
+const GLADE_COL = { "Dolomite": "", "Limestone": "7 3", "Other glade": "2 2.5" };     // dash pattern per type
+const GLADE_CLS = { "Dolomite": "dol", "Limestone": "lim", "Other glade": "oth" };
+const symHatch = () => `<svg class="sym" width="16" height="12"><defs><pattern id="lgh" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#222" stroke-opacity=".45" stroke-width="3"/><line x1="0" y1="0" x2="0" y2="5" stroke="#fff" stroke-width="1.5"/></pattern></defs><rect x="1" y="1" width="14" height="10" fill="#c9c9c9"/><rect x="1" y="1" width="14" height="10" fill="url(#lgh)" stroke="#fff" stroke-width="1.2"/></svg>`;
+const symImp = c4 => `<svg class="sym" width="22" height="10"><line x1="2" y1="5" x2="20" y2="5" stroke="#d7191c" stroke-width="3" ${c4 ? 'stroke-dasharray="5 3"' : 'stroke-linecap="round"'}/></svg>`;
+const gladeSw = (t, x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#111" stroke-opacity=".75" stroke-width="3.6"/>` +
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${GLADE_CY}" fill-opacity=".25" stroke="${GLADE_CY}" stroke-width="1.8"${GLADE_COL[t] ? ` stroke-dasharray="${GLADE_COL[t]}"` : ""}/>`;
+const symPoul = p => `<svg class="sym" width="18" height="12"><rect x="1" y="2" width="16" height="3.5" ${p ? 'fill="#b35806" stroke="#fff" stroke-width=".6"' : 'fill="none" stroke="#b35806" stroke-width="1.2" stroke-dasharray="2 1.5"'}/>${p ? '<rect x="1" y="7" width="16" height="3.5" fill="#b35806" stroke="#fff" stroke-width=".6"/>' : ""}</svg>`;
+const symRur = fl => `<svg class="sym" width="12" height="12"><circle cx="6" cy="6" r="${fl ? 4 : 3}" fill="${fl ? "#ffe600" : "#222"}" stroke="${fl ? "#111" : "#fff"}" stroke-width="${fl ? 1.4 : 0.8}"/></svg>`;
+const symFill = t => `<svg class="sym" width="16" height="13">${gladeSw(t, 2, 2, 12, 9)}</svg>`;
+// which overlays of the opened HUC12 are switched on and present: [kind, color or flag, label]
+function ovItems() {
+  const o = (S.open && S.h16[S.open] && S.h16[S.open].ov) || {}, out = [];
+  if ($("showPub").checked && o.pub) out.push(["pub", null, "Public or protected land (PAD-US)"]);
+  if ($("showImp").checked && o.imp && o.imp.length) {
+    if (o.imp.some(x => x.c === "5")) out.push(["imp", false, "Impaired stream, 303(d) list"]);
+    if (o.imp.some(x => x.c === "4")) out.push(["imp", true, "Impaired stream, TMDL in place"]);
+  }
+  const ru = (S.open && S.h16[S.open] && S.h16[S.open].rural) || [];
+  if (S.showUp && S.sel && $("gUp") && $("gUp").children.length) out.push(["up", null, "Land that drains to the selected unit"]);
+  const po = (S.open && S.h16[S.open] && S.h16[S.open].poultry) || [];
+  if ($("showRural").checked && po.some(x => x.p)) out.push(["poul", true, "Likely poultry house (shape-based)"]);
+  if ($("showRural").checked && po.some(x => !x.p)) out.push(["poul", false, "Long building, not counted (single or in town)"]);
+  if ($("showRural").checked && ru.length) {
+    out.push(["rur", false, "Rural building"]);
+    if (ru.some(r => r[2] & 1)) out.push(["rur", true, "Rural building in the floodplain"]); }
+  if ($("showGlade").checked && o.gl) for (const t of ["Dolomite", "Limestone", "Other glade"])
+    if (o.gl.some(x => x.t === t)) out.push(["gl", t, t === "Other glade" ? "Other glade (sandstone, shale, chert, scour)" : t + " glade"]);
+  return out;
+}
+// land-cover legend rows: only the classes found in this HUC12's image
+function lcRows() {
+  const pres = ((S.ctx && S.ctx.img_cls) || {})[S.open], have = pres && pres[S.img];
+  const LCN = { 7: "Built area", 2: "Trees", 11: "Rangeland (grass, pasture)", 5: "Crops", 8: "Bare ground", 1: "Water", 4: "Flooded vegetation", 9: "Snow and ice", 10: "Clouds" };
+  const rows = S.img === "chg" ? Object.entries(S.ctx.legend_chg).map(([k, v]) => [k, v[0], v[1]])
+             : S.img === "slope" ? Object.entries(S.ctx.legend_slope || {}).map(([k, v]) => [k, v[0], v[1]])
+             : Object.entries(LCN).map(([k, t]) => [k, S.ctx.legend_lc[k], t]);
+  return rows.filter(([k, c]) => c && (!have || have.includes(+k))).map(([k, c, t]) => [c, t]);
+}
 const symSq = k => `<svg class="sym" width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" fill="${SYM[k].f}" stroke="${SYM[k].s}" stroke-width="1.5"/></svg>`;
 function gaugeRatio(s) { const a = s.near || s.ours; return a && s.pub ? a / s.pub : null; }
 function drawSites() {
@@ -457,8 +624,10 @@ function drawSites() {
   for (const s of [...S.sites].sort((a, b) => isGauge(a) - isGauge(b))) {   // gauges on top
     const gauge = isGauge(s);
     if (gauge ? !showG : !showO) continue;
-    const c = el("circle", { cx: s.x, cy: s.y, class: "site", fill: SYM[gauge ? (s.active ? "live" : "gauge") : "other"].f,
-      stroke: SYM[gauge ? (s.active ? "live" : "gauge") : "other"].s }, g);
+    const k = gauge ? (s.active ? "live" : "gauge") : "other";
+    const c = el(gauge ? "path" : "circle", gauge ? { class: "site drop", fill: SYM[k].f, stroke: SYM[k].s }
+                                                  : { cx: s.x, cy: s.y, class: "site", fill: SYM[k].f, stroke: SYM[k].s }, g);
+    if (gauge) { c.dataset.x = s.x; c.dataset.y = s.y; }
     c.dataset.site = s.id;
     if (!gauge) c.dataset.small = 1;
   }
@@ -498,7 +667,9 @@ function sizeSymbols() {
       t.style.display = townsHidden || (t.classList.contains("small") && px > homePx / 3) ? "none" : "";
   }
   drawScale();
-  for (const c of $("gSites").children) { c.setAttribute("r", (c.dataset.small ? 2.8 : 4.5) * px); c.setAttribute("stroke-width", 1.5); }
+  for (const c of $("gSites").children) {
+    if (c.tagName === "path") { c.setAttribute("d", dropD(+c.dataset.x, +c.dataset.y, 5.5 * px)); c.setAttribute("stroke-width", 1.6); }
+    else { c.setAttribute("r", (c.dataset.small ? 2.8 : 4.5) * px); c.setAttribute("stroke-width", 1.5); } }
   drawRiverLabels(px);
   const showH8 = home;
   for (const t of $("gH8").querySelectorAll("text")) {
@@ -509,6 +680,11 @@ function sizeSymbols() {
   const P = $("gPt"); P.innerHTML = "";
   if (S.pt) { el("circle", { cx: S.pt.x, cy: S.pt.y, r: 7 * px, fill: "none", stroke: cv("--bg"), "stroke-width": 5 * px }, P);
               el("circle", { cx: S.pt.x, cy: S.pt.y, r: 7 * px, fill: "none", stroke: "#c4281b", "stroke-width": 2.5 * px }, P); }
+  const hp = $("hatch");
+  if (hp) { hp.setAttribute("width", 8 * px); hp.setAttribute("height", 8 * px);
+            const [lc, ln] = hp.children;
+            for (const [l, w] of [[lc, 3.2], [ln, 1.6]]) { l.setAttribute("y2", 8 * px); l.setAttribute("stroke-width", w * px); } }
+  for (const c of $("gRural").children) c.setAttribute("r", (c.classList.contains("fl") ? 3.2 : 2.3) * px);
   for (const r of $("gCross").children) {
     const w = 6 * px; r.setAttribute("x", r.dataset.x - w / 2); r.setAttribute("y", r.dataset.y - w / 2);
     r.setAttribute("width", w); r.setAttribute("height", w); r.setAttribute("stroke-width", 1.2);
@@ -552,7 +728,7 @@ function drawLegend0() {
   const un = unitOf(S.metric) ? " " + unitOf(S.metric) : "";
   let h = `<div class="t">${f.label}${unitOf(S.metric) ? " (" + unitOf(S.metric) + ")" : ""}</div>`;
   if (S.open) { const v = value("12", S.open, S.metric);
-    if (v !== null && v !== undefined) h += `<div class="row"><b>This HUC12: ${fmt(S.metric, v)}${un}</b></div>`;
+    if (v !== null && v !== undefined) h += `<div class="row"><b>This HUC12: ${fmt(S.metric, v)}${un}${countNote("12", S.open, S.metric)}</b></div>`;
     h += `<div class="sub" style="margin-top:2px">Colors inside the outline: its 16-digit sub-catchments</div>`; }
   if (!b) { L.innerHTML = h + `<div class="sub">No values at this level.</div>`; return; }
   const edges = [b.min, ...b.q, b.max];
@@ -563,23 +739,24 @@ function drawLegend0() {
   h += `<div class="row"><span class="sw" style="background:${NODATA}"></span>no value</div>`;
   h += S.open ? `<div class="sub">Equal counts of the 16-digit units in this HUC12. Surrounding ${S.level === "12" ? "HUC12s" : "14-digit units"} keep the study-area classes.</div>`
               : `<div class="sub">Classes: equal counts of ${S.level === "12" ? "HUC12s" : "14-digit units"}.</div>`;
-  if ($("showSites").checked) h += `<div class="sub">${symDot("live")}USGS gauge, reporting<br>${symDot("gauge")}USGS gauge, not reporting</div>`;
+  if ($("showSites").checked) h += `<div class="sub">${symDrop("live")}USGS gauge, reporting<br>${symDrop("gauge")}USGS gauge, not reporting now</div>`;
   if ($("showOther").checked) h += `<div class="sub">${symDot("other", 3.5)}other water site</div>`;
   if (S.open && $("showCross").checked) h += `<div class="sub">${symSq("cross")}road/rail crossing · ${symSq("bridge")}bridge · ${symSq("track")}track/trail crossing</div>`;
   if (S.open && S.h16[S.open] && S.h16[S.open].lidar && S.sel && S.sel.l === "12" && S.sel.id === S.open)
     h += `<div class="sub"><svg class="sym" width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="#191919" stroke-width="5"/><line x1="1" y1="5" x2="21" y2="5" stroke="#ffe600" stroke-width="2.6"/></svg> lidar watershed (what the metrics cover) · <svg class="sym" width="22" height="10"><line x1="1" y1="5" x2="21" y2="5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4"/></svg> official WBD outline</div>`;
+  const ovi = ovItems();
+  if (ovi.length) h += `<div class="sub">` + ovi.map(([k, c, t]) => (k === "up" ? `<svg class="sym" width="14" height="12"><rect x="1" y="1" width="12" height="10" fill="#1f78d1" fill-opacity=".25" stroke="#1f5fa8"/></svg>` : k === "pub" ? symHatch() : k === "imp" ? symImp(c) : k === "rur" ? symRur(c) : k === "poul" ? symPoul(c) : symFill(c)) + t).join("<br>") + `</div>`;
   if (S.open && S.img !== "off" && S.ctx && (S.ctx.img || {})[S.open]) {
-    const LCN = { 7: "Built area", 2: "Trees", 11: "Rangeland (grass, pasture)", 5: "Crops", 8: "Bare ground", 1: "Water", 4: "Flooded vegetation" };
-    const rows = S.img === "chg" ? Object.values(S.ctx.legend_chg).map(([c, t]) => [c, t])
-                                 : Object.entries(LCN).map(([k, t]) => [S.ctx.legend_lc[k], t]);
-    h += `<div class="t" style="margin-top:6px">${S.img === "chg" ? `Land cover ${S.ctx.years.nlcd.slice(-1)[0]} and development since ${S.ctx.years.nlcd[0]} (NLCD, 30 m)` : `Land cover ${S.ctx.years.io.slice(-1)[0]} (Sentinel-2, 10 m)`}</div>` +
+    const rows = lcRows();
+    h += `<div class="t" style="margin-top:6px">${S.img === "slope" ? "Ground slope (3DEP lidar, 10 m)" : S.img === "chg" ? `Land cover ${S.ctx.years.nlcd.slice(-1)[0]} and development since ${S.ctx.years.nlcd[0]} (NLCD, 30 m)` : `Land cover ${S.ctx.years.io.slice(-1)[0]} (Sentinel-2, 10 m)`}</div>` +
          `<div class="grid2">` + rows.map(([c, t]) => `<div class="row"><span class="sw" style="background:${c}"></span>${t.replace(/^Developed since (\d{4}), /, "New since $1, ")}</div>`).join("") + `</div>`;
   }
   L.innerHTML = h;
 }
 
 // ------------------------------------------------------------------ pan and zoom
-function setVB(vb) { S.vb = vb; svg.setAttribute("viewBox", vb.join(" ")); sizeSymbols(); drawInsetBox(); saveState(); }
+function setVB(vb) { S.vb = vb; svg.setAttribute("viewBox", vb.join(" ")); sizeSymbols(); drawInsetBox(); saveState();
+  const pop = $("openInPop"); if (pop && !pop.hidden) fillOpenIn(); }      // links follow the map as it moves
 
 // ------------------------------------------------------------------ overview (locator) map
 const INS = { lake: "#6ea0d2", river: "#2f6aa3", sel: "#f47230", box: "#d7191c" };
@@ -740,11 +917,13 @@ function unitBBox(l, id) {               // [west, south, east, north] in degree
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
-function imageryLinks(l, id) {
+function imageryLinks(l, id, view) {        // view: {lat, lon, z} = where the map is looking right now
   const bb = unitBBox(l, id); if (!bb) return "";
-  const [w, s_, e, n] = bb, lon = (w + e) / 2, lat = (s_ + n) / 2;
+  const [w, s_, e, n] = bb;
+  let lon = (w + e) / 2, lat = (s_ + n) / 2;
   const widthM = Math.max((e - w) * 111320 * Math.cos(lat * Math.PI / 180), (n - s_) * 110540, 300);
-  const z = Math.max(10, Math.min(17, Math.floor(Math.log2(156543 * Math.cos(lat * Math.PI / 180) * 800 / widthM))));
+  let z = Math.max(10, Math.min(17, Math.floor(Math.log2(156543 * Math.cos(lat * Math.PI / 180) * 800 / widthM))));
+  if (view) ({ lat, lon, z } = view);
   const way = `https://livingatlas.arcgis.com/wayback/#mapCenter=${lon.toFixed(5)}%2C${lat.toFixed(5)}%2C${z}`;
   const pad = 0.15, dx = (e - w) * pad, dy = (n - s_) * pad;
   const ext = [w - dx, s_ - dy, e + dx, n + dy].map(v => v.toFixed(5)).join(",");
@@ -780,7 +959,7 @@ function tip(e) {
   if (t.dataset && t.dataset.id) {
     const f = S.meta.fields[S.metric];
     const en = ecoName(t.dataset.l, t.dataset.id), cty = value(t.dataset.l, t.dataset.id, "main_county");
-    html = `<b>${unitName(t.dataset.l, t.dataset.id)}</b><br>${f.label}: ${fmt(S.metric, value(t.dataset.l, t.dataset.id, S.metric))} ${unitOf(S.metric)}` +
+    html = `<b>${unitName(t.dataset.l, t.dataset.id)}</b><br>${f.label}: ${fmt(S.metric, value(t.dataset.l, t.dataset.id, S.metric))} ${unitOf(S.metric)}${countNote(t.dataset.l, t.dataset.id, S.metric)}` +
            (en || cty ? `<br><span style="color:var(--ink2)">${[cty ? (/county$/i.test(cty) ? cty : cty + " County") : "", en ? en + " ecoregion" : ""].filter(Boolean).join(" · ")}</span>` : "");
   } else if (t.dataset && t.dataset.site) {
     const s = S.sites.find(x => x.id === t.dataset.site);
@@ -809,7 +988,7 @@ function select(l, id) { S.sel = { l, id }; drawSel(); showPanel(); renderCharts
 function closeH12() {
   S.open = null;
   if (S.sel && S.sel.l === "16") S.sel = { l: "12", id: S.sel.id.slice(0, 12) };
-  $("gSub").innerHTML = ""; $("gCross").innerHTML = ""; $("gImg").innerHTML = ""; $("closeSub").style.display = "none";
+  $("gSub").innerHTML = ""; $("gCross").innerHTML = ""; $("gImg").innerHTML = ""; $("gOv").innerHTML = ""; $("gSubSt").innerHTML = ""; $("gRural").innerHTML = ""; $("gLRoads").innerHTML = ""; $("closeSub").style.display = "none";
   $("imgCtl").style.display = "none"; $("gBase").style.opacity = 1;
   drawSel(); drawLegend(); showPanel(); renderCharts(); saveState();
 }
@@ -819,27 +998,103 @@ async function openH12(h) {
     const a = await j(`data/h16/${h}.json`, null);
     if (!a) { alert("No sub-catchment file for " + h); return; }
     const o = await j(`data/odbl/h16/${h}.json`, {});
-    S.h16[h] = { units: a.units, values: a.values, streams: a.streams, lidar: a.lidar || null, odbl: o.values || {}, cross: o.crossings || [] };
+    S.h16[h] = { units: a.units, values: a.values, streams: a.streams, lidar: a.lidar || null, ov: a.ov || null, ponds: a.ponds || null, route: a.route || null, odbl: o.values || {}, cross: o.crossings || [], rural: o.rural || [], roads: o.roads || [], poultry: o.poultry || [] };
   }
   S.open = h; $("closeSub").style.display = "block"; track("open-subcatchments");
-  if (S.imgAuto !== false) S.img = (S.meta.fields[S.metric] || {}).group === "Land change" ? "chg" : "off";
+  if (S.imgAuto !== false) { const gp = (S.meta.fields[S.metric] || {}).group;
+    S.img = gp === "Land change" ? "chg" : ["Terrain", "Erosion & water", "Conservation & water quality"].includes(gp) && S.ctx && S.ctx.legend_slope ? "slope" : "off"; }
   const u = S.h12.find(u => u.id === h);
   if (u) zoomTo(u.d);
   drawSub(); drawSel(); drawLegend(); showPanel(); saveState();
 }
 
+// panel order: what changed and who lives there first, the DEM comparison last
+const PANEL_ORDER = ["Basics", "Upstream (everything draining here)", "Land change", "People & housing", "Conservation & water quality", "Land", "Climate", "Soils",
+  "Erosion & water", "Karst & ponds", "People & infrastructure", "Terrain", "People & housing (counts)", "DEM agreement"];
 function rowsFor(l, id) {
   const groups = {};
-  for (const [k, f] of Object.entries(S.meta.fields)) {
-    if (l === "12" && k === "area_km2") {}
-    (groups[f.group] = groups[f.group] || []).push(k);
-  }
-  return groups;
+  for (const [k, f] of Object.entries(S.meta.fields)) (groups[f.group] = groups[f.group] || []).push(k);
+  const rank = g => { const i = PANEL_ORDER.indexOf(g); return i < 0 ? PANEL_ORDER.length - 1.5 : i; };
+  return Object.fromEntries(Object.entries(groups).sort((x, y) => rank(x[0]) - rank(y[0])));
+}
+
+// floating "Open this place in…" button above the overview map: tools for the selected catchment
+function setOpenIn(a, tools) {
+  const box = $("openIn"), pop = $("openInPop");
+  if (!box) return;
+  S.openA = a && tools ? a : null;
+  box.classList.toggle("on", !!S.openA);
+  if (!S.openA) { pop.hidden = true; $("openInBtn").setAttribute("aria-expanded", "false"); return; }
+  if (!pop.hidden) fillOpenIn();
+}
+// Google Maps and Wayback open on the center of the map window (and Wayback at about the same zoom);
+// ArcGIS Online and the KML carry the selected catchment's outline
+function fillOpenIn() {
+  const a = S.openA; if (!a) return;
+  const cx = S.vb[0] + S.vb[2] / 2, cy = S.vb[1] + S.vb[3] / 2, [lat, lon] = utm2ll(cx, -cy);
+  const z = Math.max(10, Math.min(19, Math.round(Math.log2(156543 * Math.cos(lat * Math.PI / 180) / mpp()))));
+  $("openInPop").innerHTML = `<div class="ttl">${unitName(a.l, a.id)}</div>` +
+    gmaps(cx, cy, "Center of the map window") + imageryLinks(a.l, a.id, { lat, lon, z }) +
+    `<div class="btns"><button onclick="downloadKML('${a.l}','${a.id}')" title="Yellow outline, no fill. Open it in Google Earth (web: New › Import file, or Open local KML file; Pro: File › Open), then use Historical imagery.">Outline for Google Earth (.kml)</button></div>` +
+    `<div class="src">Pan or zoom the map first: Google Maps and past imagery open where the map is looking.</div>`;
+}
+document.addEventListener("click", e => {
+  const box = $("openIn"); if (!box) return;
+  if (e.target.closest("#openInBtn")) { const pop = $("openInPop"); pop.hidden = !pop.hidden; if (!pop.hidden) fillOpenIn();
+    $("openInBtn").setAttribute("aria-expanded", String(!pop.hidden)); track("open-in"); return; }
+  if (!e.target.closest("#openIn")) { $("openInPop").hidden = true; $("openInBtn").setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("openInPop")) $("openInPop").hidden = true; });
+
+// "Everything draining here": one short block of the upstream totals, with counts first
+function upBox(l, id) {
+  const v = k => value(l, id, k), n0 = x => Math.round(x).toLocaleString();
+  const A = v("up_area_km2"); if (A === null || A === undefined) return "";
+  const own = v("area_km2"), parts = [];
+  const area = S.us ? `${(A / 2.58999).toFixed(A > 25 ? 0 : 1)} sq mi` : `${A.toFixed(A > 10 ? 0 : 1)} km²`;
+  const nh = v("up_n_huc12");
+  let t = `<b>Everything draining here:</b> <b class="big">${area}</b>` +
+          (own && A > own * 1.05 ? ` (${(A / own).toFixed(1)}× this unit)` : " (this unit only: a headwater)") +
+          (nh ? `, including ${nh} whole HUC12${nh > 1 ? "s" : ""}` : "") + `.`;
+  const p = v("up_pop2020"), hu = v("up_hu2020");
+  if (typeof p === "number") parts.push(`<b>${n0(p)}</b> people` + (typeof hu === "number" ? ` in ${n0(hu)} homes` : ""));
+  const pc = (k, lab) => { const x = v(k); if (typeof x === "number") parts.push(`<b>${x.toFixed(x < 10 ? 1 : 0)}%</b> ${lab}`); };
+  pc("up_imp_pct", "impervious"); pc("up_dev_pct", "developed"); pc("up_ag_pct", "farmland"); pc("up_protected_any_pct", "public or protected");
+  const c = (k, lab) => { const x = v(k); if (typeof x === "number" && x > 0) parts.push(`<b>${n0(x)}</b> ${lab}`); };
+  c("up_poultry_houses", "likely poultry houses"); c("up_rural_buildings_flood", "rural buildings in the floodplain");
+  const k3 = v("up_stream_303d_km"); if (typeof k3 === "number" && k3 > 0) parts.push(`<b>${k3.toFixed(1)} km</b> of 303(d)-listed stream`);
+  return `<div class="upbox">${t}${parts.length ? "<br>" + parts.join(" · ") : ""}</div>`;
+}
+// what drains to a unit: whole HUC12s (from the HUC12 links) plus, inside an opened HUC12, its 16-digit units
+function upstreamOf(l, id) {
+  const kids = S.kids12 || (S.kids12 = (() => { const m = {}; for (const u of S.h12) if (u.dn) (m[u.dn] = m[u.dn] || []).push(u.id); return m; })());
+  const h12 = new Set(), u16 = new Set();
+  const addH = x => { if (h12.has(x)) return; h12.add(x); for (const c of kids[x] || []) addH(c); };
+  if (l === "12") { for (const c of kids[id] || []) addH(c); return { h12, u16 }; }
+  const H = S.h16[id.slice(0, 12)], R = (H && H.route) || {};
+  const inMe = u => l === "16" ? u === id : u.startsWith(id);
+  const into = {}; for (const [u, [d]] of Object.entries(R)) if (d) (into[d] = into[d] || []).push(u);
+  const seen = new Set(), stack = Object.keys(R).filter(inMe);
+  while (stack.length) { const u = stack.pop(); if (seen.has(u)) continue; seen.add(u);
+    for (const x of (R[u] || [])[1] || []) addH(x);
+    for (const c of into[u] || []) stack.push(c); }
+  for (const u of seen) if (!inMe(u)) u16.add(u);
+  return { h12, u16 };
+}
+function drawUp() {
+  const g = $("gUp"); if (!g) return; g.innerHTML = "";
+  if (!S.showUp || !S.sel) return;
+  const { h12, u16 } = upstreamOf(S.sel.l, S.sel.id);
+  for (const u of S.h12) if (h12.has(u.id)) el("path", { d: u.d, class: "upfill" }, g);
+  const H = S.open && S.h16[S.open];
+  if (H) for (const u of H.units) if (u16.has(u.id)) el("path", { d: u.d, class: "upfill" }, g);
+  drawLegend();
 }
 
 function showPanel() {
   const P = $("panel");
-  if (!S.sel) { P.innerHTML = `<div class="hint">Click a watershed to see its metrics.</div>`; return; }
+  drawUp();
+  if (!S.sel) { P.innerHTML = `<div class="hint">Click a watershed to see its metrics.</div>`; setOpenIn(null, ""); return; }
   const a = S.sel, b = S.pin && (S.pin.l !== a.l || S.pin.id !== a.id) ? S.pin : null;
   const ctx = l => value(l, null, "");
   let h = `<div class="unithead"><h2>${unitName(a.l, a.id)}</h2><div class="code">${a.l === "12" ? "HUC12 " + a.id : "Lidar-derived " + a.l + "-digit sub-catchment (not a WBD unit)"}`;
@@ -849,25 +1104,32 @@ function showPanel() {
   h += `</div>`;
   const fl = value("12", a.id.slice(0, 12), "wbd_flag");
   if (fl) h += `<div style="margin-top:6px;font-size:12px;color:var(--badgeink);background:var(--badge);border-radius:6px;padding:5px 7px">⚠ ${fl}</div>`;
+  const short = (l, id) => l === "12" ? (value("12", id, "name") || "HUC12 " + id) : scId(l, id);
+  if (b) h += `<div class="cmpline"><span class="cmphead"><span class="cmpdot" style="background:${C1}"></span>${short(a.l, a.id)}</span>` +
+              `<span>vs</span><span class="cmphead"><span class="cmpdot" style="background:${C2}"></span>${short(b.l, b.id)}</span></div>`;
   h += `</div><div class="btns">`;
   if (a.l === "12") h += S.open === a.id ? `<button onclick="closeH12()">Close sub-catchments</button>`
                                          : `<button class="cta" onclick="openH12('${a.id}')">Open sub-catchments ›</button>`;
   if (a.l !== "12") h += `<button onclick="select('12','${a.id.slice(0, 12)}')">Parent HUC12</button>`;
   if (S.ctx) h += `<button onclick="goChange('${a.l}','${a.id}')">Climate &amp; land change ›</button>`;
   h += `<button onclick="pin()">${S.pin && !b ? "Unpin" : "Pin to compare"}</button>`;
+  if (value(a.l, a.id, "up_area_km2") !== null && value(a.l, a.id, "up_area_km2") !== undefined)
+    h += `<button onclick="S.showUp=!S.showUp;drawUp();showPanel();track('upstream-'+S.showUp)" aria-pressed="${!!S.showUp}">${S.showUp ? "Hide" : "Show"} what drains here</button>`;
   if (b) h += `<button onclick="zoomBoth()">Zoom to both</button><button onclick="S.pin=null;drawSel();showPanel()">Clear comparison</button>`;
   h += `</div>`;
+  h += upBox(a.l, a.id);
   const e4 = value(a.l, a.id, "eco4"), e3 = value(a.l, a.id, "eco3");
   if (e4 || e3) { const D = (S.ctx || {}).eco_desc || {}; const d = D[e4] || D[e3] || {};
     h += `<div class="ecobox"><b>Ecoregion:</b> ${[e4 && D[e4] ? e4 + " " + D[e4].name : e4, e3 && D[e3] ? "(" + D[e3].name + ")" : ""].filter(Boolean).join(" ")}` +
          (d.text ? `<div style="color:var(--ink2);margin-top:3px">${d.text}</div>` : "") + `</div>`; }
   const pt = S.pt && S.pt.unit === a.id ? [S.pt.x, S.pt.y] : unitPoint(a.l, a.id);
-  if (pt) h += gmaps(pt[0], pt[1], S.pt && S.pt.unit === a.id ? "Searched address" : "Point inside this catchment");
-  h += imageryLinks(a.l, a.id);
-  h += `<div class="btns"><button onclick="downloadKML('${a.l}','${a.id}')" title="Yellow outline, no fill. Open it in Google Earth (web: New › Import file, or Open local KML file; Pro: File › Open), then use Historical imagery.">Outline for Google Earth (.kml)</button></div>`;
-  const short = (l, id) => l === "12" ? (value("12", id, "name") || "HUC12 " + id) : scId(l, id);
+  let tools = "";
+  if (pt) tools += gmaps(pt[0], pt[1], S.pt && S.pt.unit === a.id ? "Searched address" : "Point inside this catchment");
+  tools += imageryLinks(a.l, a.id);
+  tools += `<div class="btns"><button onclick="downloadKML('${a.l}','${a.id}')" title="Yellow outline, no fill. Open it in Google Earth (web: New › Import file, or Open local KML file; Pro: File › Open), then use Historical imagery.">Outline for Google Earth (.kml)</button></div>`;
   h += `<table><tr><th></th><th class="v">${b ? `<span class="cmphead"><span class="cmpdot" style="background:${C1}"></span>${short(a.l, a.id)}</span>` : ""}</th>` +
        `${b ? `<th class="v"><span class="cmphead"><span class="cmpdot" style="background:${C2}"></span>${short(b.l, b.id)}</span></th>` : ""}</tr>`;
+  const cnt = (u, k) => { const t = countNote(u.l, u.id, k); return t ? `<div class="cnt">${t.slice(2, -1)}</div>` : ""; };
   for (const [g, keys] of Object.entries(rowsFor(a.l, a.id))) {
     const present = keys.filter(k => value(a.l, a.id, k) !== undefined || (b && value(b.l, b.id, k) !== undefined));
     if (!present.length) continue;
@@ -875,11 +1137,12 @@ function showPanel() {
     for (const k of present) {
       const f = S.meta.fields[k];
       h += `<tr><td>${f.label}${unitOf(k) ? ` <span style="color:var(--ink2)">(${unitOf(k)})</span>` : ""}${f.source === "overture" ? ' <span title="Overture Maps, ODbL" style="color:var(--ink2)">ᴼ</span>' : ""}</td>` +
-           `<td class="v ${k === S.metric ? "cur" : ""}">${fmt(k, value(a.l, a.id, k))}</td>` +
-           (b ? `<td class="v ${k === S.metric ? "cur" : ""}">${fmt(k, value(b.l, b.id, k))}</td>` : "") + `</tr>`;
+           `<td class="v ${k === S.metric ? "cur" : ""}">${fmt(k, value(a.l, a.id, k))}${cnt(a, k)}</td>` +
+           (b ? `<td class="v ${k === S.metric ? "cur" : ""}">${fmt(k, value(b.l, b.id, k))}${cnt(b, k)}</td>` : "") + `</tr>`;
     }
   }
   h += `</table>`;
+  setOpenIn(a, tools);
   const cities = value(a.l, a.id, "cities");
   if (cities) h += `<div class="src"><b>Cities and towns:</b> ${cities}</div>`;
   const used = new Set(Object.values(S.meta.fields).map(f => f.source));
@@ -998,7 +1261,9 @@ $("showEco").onchange = () => { drawEco(); saveState(); if ($("showEco").checked
 $("showStreams").onchange = () => { drawStreams(); sizeSymbols(); };
 $("showSites").onchange = $("showOther").onchange = () => { drawSites(); drawLegend(); };
 $("showCross").onchange = () => { drawSub(); drawLegend(); };
-$("showBase").onchange = drawBasemap;
+$("showRural").onchange = () => { drawRural(); drawLegend(); saveState(); track("overlay-rural"); };
+for (const k of ["showPub", "showImp", "showGlade"]) $(k).onchange = () => { drawOv(); drawLegend(); saveState(); track("overlay-" + k); };
+$("showBase").onchange = () => { drawBasemap(); drawLRoads(); };
 
 // ------------------------------------------------------------------ tabs and charts
 for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => {
@@ -1264,20 +1529,31 @@ function wrapText(t, n) {               // split text into lines of about n char
   if (line) out.push(line); return out;
 }
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-async function snapshotSVG() {
+// interactive = the SVG download: hover pop-ups (<title>) on units and overlays, and the long layer notes
+// folded into an info line. The PNG keeps the notes printed, since a picture can't pop anything up.
+async function snapshotSVG(interactive = false) {
   if ($("mapwrap").style.display !== "block") document.querySelector('.tabs button[data-t="map"]').click();
   const r = svg.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
   const clone = svg.cloneNode(true);
   const src = svg.querySelectorAll("*"), dst = clone.querySelectorAll("*");
   const props = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin",
                  "opacity", "font-size", "font-weight", "font-style", "paint-order", "text-anchor",
-                 "dominant-baseline", "letter-spacing", "display"];
+                 "dominant-baseline", "letter-spacing", "display", "mix-blend-mode"];
   for (let i = 0; i < src.length; i++) {
     const cs = getComputedStyle(src[i]);
     let st = props.map(k => `${k}:${cs.getPropertyValue(k)}`).join(";") + ";font-family:Arial,Helvetica,sans-serif";
     if (cs.getPropertyValue("vector-effect") === "non-scaling-stroke") st += ";vector-effect:non-scaling-stroke";
     dst[i].setAttribute("style", st);
     dst[i].removeAttribute("class");
+    if (interactive) {
+      const d = src[i].dataset; let tip = null;
+      if (d.id && d.l) { const v = value(d.l, d.id, S.metric);
+        tip = `${d.l === "12" ? hucLabel(d.id) + " (HUC12 " + d.id + ")" : unitName(d.l, d.id)}\n${(S.meta.fields[S.metric] || {}).label || S.metric}: ` +
+              (v === null || v === undefined ? "no value" : fmt(S.metric, v) + (unitOf(S.metric) ? " " + unitOf(S.metric) : "") + countNote(d.l, d.id, S.metric)); }
+      else if (d.tip) tip = d.tip.replace(/<[^>]+>/g, "");
+      if (tip) { const t = document.createElementNS(NS, "title"); t.textContent = tip; dst[i].appendChild(t);
+                 dst[i].setAttribute("style", dst[i].getAttribute("style").replace(/pointer-events:[^;]*;?/, "") + ";pointer-events:visiblePainted"); }
+    }
     for (const a of ["data-id", "data-l", "data-site", "data-tip", "data-x", "data-y", "data-sz", "data-small"]) dst[i].removeAttribute(a);
   }
   for (const im of clone.querySelectorAll("image")) {        // embed overlay images so the file stands alone
@@ -1292,7 +1568,8 @@ async function snapshotSVG() {
   // side column: layer title, legend, what the layer shows, source
   let sc = "", y = top + 16; const x0 = W + 16;
   const lines = (t, n, size, col, wt, gap, it) => { for (const l of wrapText(t, n)) { sc += T(x0, y, l, size, col, wt, it); y += gap; } };
-  const sw = (col, t) => { sc += `<rect x="${x0}" y="${y - 10}" width="16" height="11" fill="${col}"/>` + T(x0 + 22, y, t, 12, ink); y += 17; };
+  const sw = (col, t) => { sc += `<rect x="${x0}" y="${y - 10}" width="16" height="11" fill="${col}"/>`;
+    const ls = wrapText(t, 36); ls.forEach((l, i) => { sc += T(x0 + 22, y + i * 14, l, 12, ink); }); y += 17 + (ls.length - 1) * 14; };
   const flagH = S.sel ? S.sel.id.slice(0, 12) : S.open;
   const flg = flagH && value("12", flagH, "wbd_flag");
   if (flg) {                                         // boundary caution for this HUC12, in a tinted box
@@ -1305,7 +1582,7 @@ async function snapshotSVG() {
   lines(`${f.label || S.metric}${unitOf(S.metric) ? " (" + unitOf(S.metric) + ")" : ""}`, 34, 13, ink, 600, 17);
   const selH = S.open || (S.sel && S.sel.l === "12" ? S.sel.id : null);
   if (selH) { const v = value("12", selH, S.metric);
-    if (v !== null && v !== undefined) lines(`This HUC12: ${fmt(S.metric, v)}${un}`, 40, 12, ink, 600, 17); }
+    if (v !== null && v !== undefined) lines(`This HUC12: ${fmt(S.metric, v)}${un}${countNote("12", selH, S.metric)}`, 40, 12, ink, 600, 17); }
   y += 2;
   const classes = (b, what) => {
     if (!b) return;
@@ -1316,24 +1593,50 @@ async function snapshotSVG() {
       sw(SEQ[i], `${fmt(S.metric, e[i])} – ${fmt(S.metric, e[i + 1])}`); }
     lines(what, 44, 11, ink2, 400, 14);
   };
-  if (S.open) {
-    lines(`16-digit sub-catchments inside this HUC12${S.img !== "off" ? " (under the image)" : ""}`, 40, 12, ink, 600, 16);
+  const imgOn = S.open && S.img !== "off" && S.ctx && (S.ctx.img || {})[S.open];
+  if (imgOn) {                       // the image is the subject: surrounding units go plain, no metric ramps
+    const sel = "#gBase path, #gSub path", sp = svg.querySelectorAll(sel), dp = clone.querySelectorAll(sel);
+    sp.forEach((p, i) => { if (p.classList.contains("u") && dp[i]) {             // unit fills only, not streams
+      dp[i].setAttribute("style", (dp[i].getAttribute("style") || "").replace(/fill:[^;]*;/, `fill:${NODATA};`)); } });
+    lines("Metric colors are left off this export while an image is shown; surrounding units are drawn plain.", 44, 11, ink2, 400, 14);
+  } else if (S.open) {
+    lines(`16-digit sub-catchments inside this HUC12`, 40, 12, ink, 600, 16);
     classes(S.subBreaks, "Equal counts of its 16-digit units; each value is for one sub-catchment.");
     y += 6;
     lines(`Surrounding ${S.level === "12" ? "HUC12s" : "14-digit units"}`, 40, 12, ink, 600, 16);
     classes(S.breaks, `Equal counts of all ${S.level === "12" ? "HUC12s" : "14-digit units"} in the study area.`);
   } else classes(S.breaks, `Classes: equal counts of ${S.level === "12" ? "HUC12s" : "14-digit units"}.`);
   if (S.open && S.img !== "off" && S.ctx) {
-    y += 8; lines(S.img === "chg" ? `Land cover ${S.ctx.years.nlcd.slice(-1)[0]} and development since ${S.ctx.years.nlcd[0]} (Annual NLCD, 30 m)` : `Land cover ${S.ctx.years.io.slice(-1)[0]} (Sentinel-2, 10 m)`, 34, 12, ink, 600, 16);
-    const rows = S.img === "chg" ? Object.values(S.ctx.legend_chg) :
-      [[S.ctx.legend_lc[7], "Built area"], [S.ctx.legend_lc[2], "Trees"], [S.ctx.legend_lc[11], "Rangeland"], [S.ctx.legend_lc[5], "Crops"], [S.ctx.legend_lc[8], "Bare ground"], [S.ctx.legend_lc[1], "Water"]];
-    for (const [col, t] of rows) sw(col, t.length > 40 ? t.slice(0, 39) + "…" : t);
+    y += 8; lines(S.img === "slope" ? "Ground slope (3DEP lidar, 10 m)" : S.img === "chg" ? `Land cover ${S.ctx.years.nlcd.slice(-1)[0]} and development since ${S.ctx.years.nlcd[0]} (Annual NLCD, 30 m)` : `Land cover ${S.ctx.years.io.slice(-1)[0]} (Sentinel-2, 10 m)`, 34, 12, ink, 600, 16);
+    for (const [col, t] of lcRows()) sw(col, t);
   }
   // map symbols that are switched on
+  // the area actually drawn: wider than S.vb on one axis when the map's shape differs from the view box
+  let [vx, vy, vw, vh] = S.vb;
+  { const m = svg.getScreenCTM(), rr = svg.getBoundingClientRect();
+    if (m) { const iv = m.inverse(), p0 = new DOMPoint(rr.left, rr.top).matrixTransform(iv), p1 = new DOMPoint(rr.right, rr.bottom).matrixTransform(iv);
+             [vx, vy, vw, vh] = [p0.x, p0.y, p1.x - p0.x, p1.y - p0.y]; } }
   const syms = [];
-  if ($("showSites").checked) syms.push(["dot", "live", "USGS gauge, reporting"], ["dot", "gauge", "USGS gauge, not reporting"]);
-  if ($("showOther").checked) syms.push(["dot", "other", "Other water site"]);
-  if (S.open && $("showCross").checked) syms.push(["sq", "cross", "Road or rail crossing of a stream"], ["sq", "bridge", "Bridge"], ["sq", "track", "Track or trail crossing (unpaved)"]);
+  const inV = (x, y) => x >= vx && x <= vx + vw && y >= vy && y <= vy + vh;
+  const boxIn = e => { try { const b = e.getBBox(); return b.x <= vx + vw && b.x + b.width >= vx && b.y <= vy + vh && b.y + b.height >= vy; } catch (_) { return true; } };
+  const seen = a => a.some(s => inV(s.x, s.y));
+  if ($("showSites").checked) {
+    const gs = (S.sites || []).filter(isGauge);
+    if (seen(gs.filter(s => s.active))) syms.push(["drop", "live", "USGS gauge, reporting"]);
+    if (seen(gs.filter(s => !s.active))) syms.push(["drop", "gauge", "USGS gauge, not reporting now"]);
+  }
+  if ($("showOther").checked && seen((S.sites || []).filter(s => !isGauge(s)))) syms.push(["dot", "other", "Other water site"]);
+  if (S.open && $("showCross").checked) { const cr = (S.h16[S.open] || {}).cross || [];
+    if (seen(cr.filter(c => c.k !== "track" && !c.b))) syms.push(["sq", "cross", "Road or rail crossing of a stream"]);
+    if (seen(cr.filter(c => c.k !== "track" && c.b))) syms.push(["sq", "bridge", "Bridge"]);
+    if (seen(cr.filter(c => c.k === "track"))) syms.push(["sq", "track", "Track or trail crossing (unpaved)"]); }
+  { const els = [...$("gOv").children].filter(boxIn);
+    const ru = (S.h16[S.open] || {}).rural || [];
+    for (const [k, c, t] of ovItems()) {
+      const hit = k === "up" ? true : k === "poul" ? ((S.h16[S.open] || {}).poultry || []).some(x => !!x.p === !!c) : k === "rur" ? ru.some(r => !!(r[2] & 1) === !!c && inV(r[0], r[1])) : k === "pub" ? els.some(e => e.classList.contains("ovpub"))
+                : k === "imp" ? els.some(e => e.classList.contains("ovimp") && e.classList.contains("c4") === !!c)
+                : els.some(e => e.classList.contains("ovgl") && e.classList.contains(GLADE_CLS[c] || "oth"));
+      if (hit) syms.push(["ov" + k, c, t]); } }
   if (S.pt) syms.push(["ring", null, "Searched address"]);
   if ($("showEco").checked) syms.push(["eco", null, "Ecoregion boundary (Level III solid, IV dashed)"]);
   if (S.open && S.h16[S.open] && S.h16[S.open].lidar && S.sel && S.sel.l === "12" && S.sel.id === S.open)
@@ -1341,8 +1644,19 @@ async function snapshotSVG() {
   if (syms.length) {
     y += 8; lines("Map symbols", 40, 12, ink, 600, 16);
     for (const [k, c, t] of syms) {
-      if (k === "dot") sc += `<circle cx="${x0 + 8}" cy="${y - 4}" r="${c === "other" ? 3.5 : 5}" fill="${SYM[c].f}" stroke="${SYM[c].s}" stroke-width="1.5"/>`;
+      if (k === "drop") sc += `<path d="${dropD(x0 + 8, y - 4, 5)}" fill="${SYM[c].f}" stroke="${SYM[c].s}" stroke-width="1.6"/>`;
+      else if (k === "dot") sc += `<circle cx="${x0 + 8}" cy="${y - 4}" r="${c === "other" ? 3.5 : 5}" fill="${SYM[c].f}" stroke="${SYM[c].s}" stroke-width="1.5"/>`;
       else if (k === "sq") sc += `<rect x="${x0 + 3}" y="${y - 9}" width="10" height="10" fill="${SYM[c].f}" stroke="${SYM[c].s}" stroke-width="1.5"/>`;
+      else if (k === "ovpub") { sc += `<rect x="${x0}" y="${y - 10}" width="16" height="11" fill="#c9c9c9"/>`;
+        for (const [st, w] of [["#222\" stroke-opacity=\".45", 3], ["#fff", 1.5]])
+          for (const dx of [-8, -3, 2, 7, 12]) sc += `<line x1="${Math.max(x0, x0 + dx)}" y1="${y + 1 - Math.max(0, -dx)}" x2="${Math.min(x0 + 16, x0 + dx + 11)}" y2="${y - 10 + Math.max(0, dx + 11 - 16)}" stroke="${st}" stroke-width="${w}"/>`;
+        sc += `<rect x="${x0}" y="${y - 10}" width="16" height="11" fill="none" stroke="#fff" stroke-width="1.2"/>`; }
+      else if (k === "ovimp") sc += `<line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="#d7191c" stroke-width="3"${c ? ' stroke-dasharray="5 3"' : ""}/>`;
+      else if (k === "ovup") sc += `<rect x="${x0}" y="${y - 10}" width="16" height="11" fill="#1f78d1" fill-opacity=".25" stroke="#1f5fa8"/>`;
+      else if (k === "ovpoul") sc += c ? `<rect x="${x0}" y="${y - 10}" width="18" height="4" fill="#b35806"/><rect x="${x0}" y="${y - 4}" width="18" height="4" fill="#b35806"/>`
+                                         : `<rect x="${x0}" y="${y - 8}" width="18" height="5" fill="none" stroke="#b35806" stroke-width="1.2" stroke-dasharray="2 1.5"/>`;
+      else if (k === "ovrur") sc += `<circle cx="${x0 + 8}" cy="${y - 4}" r="${c ? 4 : 3}" fill="${c ? "#ffe600" : "#222"}" stroke="${c ? "#111" : "#fff"}" stroke-width="${c ? 1.4 : 0.8}"/>`;
+      else if (k === "ovgl") sc += gladeSw(c, x0 + 2, y - 9, 13, 9);
       else if (k === "ring") sc += `<circle cx="${x0 + 8}" cy="${y - 4}" r="6" fill="none" stroke="#c4281b" stroke-width="2.5"/>`;
       else if (k === "lid") sc += `<line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="#191919" stroke-width="5"/><line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="#ffe600" stroke-width="2.6"/>`;
       else if (k === "wbd") sc += `<line x1="${x0}" y1="${y - 4}" x2="${x0 + 16}" y2="${y - 4}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
@@ -1355,11 +1669,18 @@ async function snapshotSVG() {
   const ax = Math.max(430, Math.round(W * 0.36)), aw = Math.max(40, Math.floor((W - ax - 16) / 6.1));   // stays under the map
   let ab = "", ay = top + H + 16;
   const alines = (t, size, col, wt, gap, it) => { for (const l of wrapText(t, aw)) { ab += T(ax, ay, l, size, col, wt, it); ay += gap; } };
-  if (f.desc) { ab += T(ax, ay, "About this layer", 12, ink, 600); ay += 15; alines(f.desc, 11, ink2, 400, 14); }
+  if (interactive) {
+    const full = [f.desc ? "About this layer: " + f.desc : "", (S.meta.sources || {})[f.source] ? "Source: " + S.meta.sources[f.source] : ""].filter(Boolean).join("\n\n");
+    if (full) { ab += `<g style="cursor:help"><title>${esc(full)}</title>` + T(ax, ay, "ⓘ About this layer and its sources: point here", 12, ink, 600) + `</g>`; ay += 16; }
+  } else if (f.desc) { ab += T(ax, ay, "About this layer", 12, ink, 600); ay += 15; alines(f.desc, 11, ink2, 400, 14); }
   const srcTxt = (S.meta.sources || {})[f.source];
-  if (srcTxt) { ay += 3; alines("Source: " + srcTxt, 11, ink2, 400, 14, true); }
-  if (S.open && S.img !== "off") alines(S.img === "chg" ? "Image: Annual NLCD (USGS) and SSURGO prime farmland (USDA-NRCS), public domain." :
-    "Image: Impact Observatory, Microsoft and Esri 10 m land cover, CC BY 4.0.", 11, ink2, 400, 14, true);
+  if (srcTxt && !interactive) { ay += 3; alines("Source: " + srcTxt, 11, ink2, 400, 14, true); }
+  { const ok = ovItems().map(x => x[0]), src = S.meta.sources || {};
+    const ovs = [ok.includes("pub") && src.padus, ok.includes("imp") && src.attains, ok.includes("gl") && src.glades,
+                 ok.includes("rur") && "Rural buildings: " + src.overture].filter(Boolean);
+    if (ovs.length) alines("Overlays: " + ovs.join(" · "), 11, ink2, 400, 14, true); }
+  if (S.open && S.img !== "off") alines(S.img === "slope" ? "Image: slope from USGS 3DEP lidar averaged to 10 m, public domain." : S.img === "chg" ? "Image: Annual NLCD (USGS) and SSURGO prime farmland (USDA-NRCS), public domain." :
+    "Image: Impact Observatory, Microsoft and Esri 10 m land cover, CC BY 4.0; shaded relief from USGS 3DEP lidar (10 m), public domain.", 11, ink2, 400, 14, true);
   const bot = Math.max(82, ay - (top + H) + 10), TW = W + side, TH = Math.max(H + top + bot, sideH + 10);
   let o = `<svg xmlns="${NS}" width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}"><rect width="${TW}" height="${TH}" fill="${bg}"/>`;
   const parent12 = id => `${hucLabel(id.slice(0, 12))} (HUC12 ${id.slice(0, 12)})`;
@@ -1450,7 +1771,7 @@ function saveBlob(blob, name) {
 const snapName = ext => `${S.sel ? S.sel.id : "nwa_watersheds"}_${S.metric}.${ext}`;
 async function snapshotSVGFile() {
   $("shareMenu").style.display = "none"; track("download-svg");
-  const s = await snapshotSVG();
+  const s = await snapshotSVG(true);
   saveBlob(new Blob([s.text], { type: "image/svg+xml" }), snapName("svg"));
 }
 async function snapshot() {
@@ -1519,18 +1840,20 @@ const fmtA = (v, d) => v === null || v === undefined ? "–" : Number(areaV(v)).
 
 // line chart: series = [{x, y, color, dash, label, dots}]
 const svgR = (w, h) => `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${Math.round(w * 1.15)}px;height:auto;display:block" xmlns="${NS}">`;
+const tickTxt = v => Math.abs(v) >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : Math.abs(v) >= 1e4 ? +(v / 1e3).toFixed(1) + "k" : +v.toFixed(2);
 function lineChart(series, o = {}) {
   const W = o.W || 600, H = o.H || 250, L = 44, R = o.R || 100, T = 10, B = 28;
   const pts = series.flatMap(s => s.x.map((x, i) => [x, s.y[i]])).filter(p => p[1] !== null && p[1] !== undefined && isFinite(p[1]));
   if (!pts.length) return `<div class="sub">No data.</div>`;
   const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
   let y0 = o.ymin ?? Math.min(0, ...pts.map(p => p[1])), y1 = (o.ymax ?? Math.max(...pts.map(p => p[1])) * 1.08) || 1;
-  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(st => (y1 - y0) / st <= 5) || 1000;
+  const raw = (y1 - y0) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw || 1)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(st => (y1 - y0) / st <= 5) || 10 * mag;
   y1 = Math.ceil(y1 / step) * step;
   const X = x => L + (x - x0) / Math.max(1, x1 - x0) * (W - L - R), Y = y => T + (y1 - y) / (y1 - y0) * (H - T - B);
   let h = svgR(W, H);
   for (let v = y0; v <= y1 + 1e-9; v += step)
-    h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(2)}${o.unit || ""}</text>`;
+    h += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${tickTxt(v)}${o.unit || ""}</text>`;
   const xs = o.xt || [...new Set(series.flatMap(s => s.x))].sort((a, b) => a - b);
   const every = xs.length > 7 ? 2 : 1;
   xs.forEach((x, i) => { if (i % every === 0 || i === xs.length - 1) h += `<text x="${X(x)}" y="${H - 8}" text-anchor="middle">${x}</text>`; });
@@ -1540,7 +1863,7 @@ function lineChart(series, o = {}) {
     if (!p.length) continue;
     if (!s.dotsOnly) h += `<path d="${p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("")}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`;
     if (s.dots || s.dotsOnly) for (const q of p)
-      h += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${s.dotsOnly ? 4 : 3}" fill="${s.color}" style="stroke:var(--bg)" stroke-width="1.5"><title>${s.label} ${q[0]}: ${+q[1].toFixed(2)}${o.unit || ""}</title></circle>`;
+      h += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${s.dotsOnly ? 4 : 3}" fill="${s.color}" style="stroke:var(--bg)" stroke-width="1.5"><title>${s.label} ${q[0]}: ${Math.abs(q[1]) >= 1000 ? Math.round(q[1]).toLocaleString() : +q[1].toFixed(2)}${o.unit || ""}</title></circle>`;
     if (s.label && !s.nolabel) ends.push({ y: Y(p[p.length - 1][1]), x: X(p[p.length - 1][0]), t: s.label, c: s.color });
   }
   ends.sort((a, b) => a.y - b.y);
@@ -1663,6 +1986,28 @@ async function renderChange() {
       `<div class="sub" style="margin-top:8px"><b style="color:var(--ink)">Farmland classification</b></div>${stackBar(u.farm || {}, FC)}` +
       `<div class="kpi" style="margin-top:8px">Erodibility Kw <b style="font-size:15px">${u.kw ?? "–"}</b> · Water storage 0–100 cm <b style="font-size:15px">${u.aws ? (S.us ? (u.aws / 2.54).toFixed(1) + " in" : u.aws.toFixed(1) + " cm") : "–"}</b> · Bedrock within 1 m <b style="font-size:15px">${u.shallow !== undefined && u.shallow !== null ? u.shallow.toFixed(0) + "%" : "–"}</b></div></div>`);
   }
+  // people and housing (NHGIS): one count axis, people and homes
+  const yC = S.ctx.years.census || [];
+  if (yC.length && u.pop && u.pop.some(v => v !== null)) {
+    const p0 = u.pop[0], p1 = u.pop[u.pop.length - 1], h0 = u.hu ? u.hu[0] : null, h1 = u.hu ? u.hu[u.hu.length - 1] : null;
+    const n0 = v => v === null || v === undefined ? "–" : Math.round(v).toLocaleString();
+    const ch = (a, b) => a && b !== null && a >= 25 ? `${b >= a ? "+" : ""}${((b - a) / a * 100).toFixed(0)}%` : "";
+    const ser = [{ x: yC, y: u.pop, color: CC.dev, label: "People", dots: true }];
+    if (u.hu) ser.push({ x: yC, y: u.hu, color: CC.imp, label: "Housing units", dots: true });
+    const facts = [["Rural residents", u.rural_p, u.rural_n, "people"], ["Hispanic or Latino", u.hisp_p, u.hisp_n, "people"],
+                   ["Homes rented", u.renter_p, u.renter_n, "homes"], ["Bachelor's degree or higher (25+)", u.ba_p, u.ba_n, "adults"],
+                   ["No high school diploma (25+)", u.nohs_p, u.nohs_n, "adults"]]
+      .filter(f => f[1] !== undefined && f[1] !== null);
+    const inc = u.inc > 0 ? `<div class="kpi" style="margin-top:6px">Median household income, approx.: <b style="font-size:15px">$${(Math.round(u.inc / 100) * 100).toLocaleString()}</b></div>` : "";
+    cards.push(`<div class="card"><h3>People and homes, ${yC[0]}–${yC[yC.length - 1]}</h3>` +
+      `<div class="sub">Census counts on 2010 boundaries (NHGIS), so growth is not an artifact of changing census lines. Blocks are placed in the ${l === "study" ? "watershed" : "catchment"} holding their center.</div>` +
+      `<div class="kpi"><b>${n0(p1)}</b> people in ${yC[yC.length - 1]}${ch(p0, p1) ? ` (${ch(p0, p1)} since ${yC[0]})` : ""}` +
+      (h1 !== null ? ` · <b>${n0(h1)}</b> homes${ch(h0, h1) ? ` (${ch(h0, h1)})` : ""}` : "") + `</div>` +
+      lineChart(ser, { unit: "", xt: yC, ymin: 0 }) +
+      (facts.length ? `<div class="kpi" style="margin-top:6px">${facts.map(f => `${f[0]} <b style="font-size:15px">${f[1].toFixed(0)}%</b>${typeof f[2] === "number" ? ` <span class="muted">(${n0(f[2])} ${f[3]})</span>` : ""}`).join(" · ")}</div>` : "") + inc +
+      `<div class="sub" style="margin-top:6px">Source: <a href="https://www.nhgis.org" target="_blank" rel="noopener">IPUMS NHGIS</a>, University of Minnesota (2020 shares from the census; education and income from the ACS ${S.ctx.years.acs ? `${S.ctx.years.acs - 4}–${S.ctx.years.acs}` : ""} 5-year estimates, which carry wide margins for small areas).` +
+      (l === "16" ? " Sub-catchments this small hold only a few census blocks: read them as rough estimates." : "") + `</div></div>`);
+  }
   // 8. climate (PRISM): two charts, one per measure (never a second y-axis)
   const yP = S.ctx.years.prism || [];
   if (yP.length && (u.ppt || u.tmean)) {
@@ -1670,10 +2015,12 @@ async function renderChange() {
     const P = (u.ppt || []).map(v => S.us ? inch(v) : v), Tm = (u.tmean || []).map(v => S.us ? fah(v) : v);
     const pU = S.us ? " in" : " mm", tU = S.us ? "°F" : "°C";
     const avg = a => { const v = a.filter(x => x !== null && isFinite(x)); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; };
-    const xt = yP.filter(y => y % 5 === 0);
+    const xt = [...new Set([...yP, ...(S.ctx.years.chirps || [])])].sort().filter(y => y % 5 === 0);
     const tp = trend(yP, P), tt = trend(yP, Tm);
     const tline = (t, c) => t ? ((X, Y) => `<line x1="${X(yP[0])}" y1="${Y(t.a + t.b * yP[0])}" x2="${X(yP[yP.length - 1])}" y2="${Y(t.a + t.b * yP[yP.length - 1])}" stroke="${c}" stroke-width="2" opacity=".85"/>`) : null;
-    const serP = [{ x: yP, y: P, color: CC.imp, label: "Precipitation", dots: true, w: 1.2 }];
+    const yCh = S.ctx.years.chirps || [];
+    const serP = [{ x: yP, y: P, color: CC.imp, label: yCh.length && u.chp ? "PRISM" : "Precipitation", dots: true, w: 1.2 }];
+    if (yCh.length && u.chp) serP.push({ x: yCh, y: u.chp.map(v => S.us ? inch(v) : v), color: CC.dev, label: "CHIRPS", w: 1.4 });
     const serT = [{ x: yP, y: Tm, color: CC.dev, label: "Temperature", dots: true, w: 1.2 }];
     if (em && em.ppt) serP.push({ x: yP, y: em.ppt.map(v => S.us ? inch(v) : v), color: CC.med, dash: "2 3", label: "Ecoregion", w: 1.5 });
     if (em && em.tmean) serT.push({ x: yP, y: em.tmean.map(v => S.us ? fah(v) : v), color: CC.med, dash: "2 3", label: "Ecoregion", w: 1.5 });
@@ -1687,12 +2034,32 @@ async function renderChange() {
     const pCard = `<div class="card"><h3>Annual precipitation, ${yP[0]}–${yP[yP.length - 1]}</h3>` +
       `<div class="sub">Total rain and melted snow each calendar year. Single years swing widely (drought in 2012, floods in 2015 and 2019), so the straight trend line says more than any one year.</div>` +
       (mp !== null ? `<div class="kpi"><b>${mp.toFixed(pd)}${pU}</b> a year on average${tp ? `, trend ${tp.b >= 0 ? "+" : ""}${(tp.b * 10).toFixed(S.us ? 2 : 0)}${pU} per decade` : ""}</div>` : "") +
-      lineChart(serP, { unit: "", xt, extra: tline(tp, CC.imp), H: 220 }) + prov + `</div>`;
+      lineChart(serP, { unit: "", xt, extra: tline(tp, CC.imp), H: 220 }) + prov +
+      (yCh.length && u.chp ? `<div class="sub" style="margin-top:4px">Orange line: CHIRPS v3 daily rainfall summed by year, a satellite and rain-gauge blend on a 5.5 km grid. Here it runs about 8% wetter than PRISM but rises and falls with it almost exactly, so the two confirm each other's wet and dry years.</div>` : "") + `</div>`;
     const tCard = `<div class="card"><h3>Mean annual temperature, ${yP[0]}–${yP[yP.length - 1]}</h3>` +
       `<div class="sub">Average of daily mean air temperature over each calendar year. Ridges and the Boston Mountains run cooler than the valleys; the trend line shows the warming over the record.</div>` +
       (mt !== null ? `<div class="kpi"><b>${mt.toFixed(1)}${tU}</b> on average${tt ? `, trend ${tt.b >= 0 ? "+" : ""}${(tt.b * 10).toFixed(2)}${tU} per decade` : ""}</div>` : "") +
       lineChart(serT, { unit: "°", xt, ymin: Math.floor(tmin - 1), ymax: Math.ceil(tmax + 1), extra: tline(tt, CC.dev), H: 220 }) + prov + `</div>`;
-    cards.unshift(pCard, tCard);                    // climate first: side by side at the top
+    // heavy rain (CHIRPS daily): how often 1-inch storms come, and the wettest day each year
+    let hCard = "";
+    if (yCh.length && u.chp_heavy) {
+      const Hd = u.chp_heavy, M1 = (u.chp_max1 || []).map(v => v === null ? null : S.us ? v / 25.4 : v);
+      const th = trend(yCh, Hd), mh = avg(Hd), m1 = avg(M1);
+      const firstHalf = avg(Hd.slice(0, 15)), lastHalf = avg(Hd.slice(-15));
+      const thl = th ? ((X, Y) => `<line x1="${X(yCh[0])}" y1="${Y(th.a + th.b * yCh[0])}" x2="${X(yCh[yCh.length - 1])}" y2="${Y(th.a + th.b * yCh[yCh.length - 1])}" stroke="${CC.imp}" stroke-width="2" opacity=".85"/>`) : null;
+      const serH = [{ x: yCh, y: Hd, color: CC.imp, label: "Heavy-rain days", dots: true, w: 1.2 }];
+      if (em && em.chp_heavy) serH.push({ x: yCh, y: em.chp_heavy, color: CC.med, dash: "2 3", label: "Ecoregion", w: 1.5 });
+      hCard = `<div class="card"><h3>Heavy-rain days, ${yCh[0]}–${yCh[yCh.length - 1]}</h3>` +
+        `<div class="sub">Days each year with 1 inch (25.4 mm) of rain or more: the storms that wash soil, litter and manure off fields and send streams up fastest.</div>` +
+        (mh !== null ? `<div class="kpi"><b>${mh.toFixed(1)}</b> a year on average${th ? `, trend ${th.b >= 0 ? "+" : ""}${(th.b * 10).toFixed(1)} per decade` : ""}` +
+          (firstHalf !== null && lastHalf !== null ? ` · ${yCh[0]}–${yCh[14]}: ${firstHalf.toFixed(1)}, ${yCh[yCh.length - 15]}–${yCh[yCh.length - 1]}: ${lastHalf.toFixed(1)}` : "") + `</div>` : "") +
+        lineChart(serH, { unit: "", xt, ymin: 0, extra: thl, H: 200 }) +
+        (m1 !== null ? `<div class="kpi" style="margin-top:6px">Wettest day of the year, on average: <b style="font-size:15px">${m1.toFixed(S.us ? 1 : 0)}${pU}</b></div>` : "") +
+        `<div class="sub" style="margin-top:6px">Source: <a href="https://www.chc.ucsb.edu/data/chirps3" target="_blank" rel="noopener">CHIRPS v3.0</a>, Climate Hazards Center, UC Santa Barbara (daily, ERA5-based version, 0.05°, public domain). Area-weighted over ${where}.` +
+        (l === "16" ? " A sub-catchment sits inside one or two 5.5 km cells, so its values are the surrounding cell's." : "") +
+        `${em && em.chp_heavy ? " Dotted line: median of the HUC12s in the same Level IV ecoregion." : ""}</div></div>`;
+    }
+    cards.unshift(pCard, tCard, ...(hCard ? [hCard] : []));   // climate first: side by side at the top
   }
   h += `<div class="cards">${cards.join("")}</div>`;
   h += `<div class="notes"><b>Reading these charts.</b> NLCD snapshot years are ${yN.join(", ")}; rates are per year between them. ` +
